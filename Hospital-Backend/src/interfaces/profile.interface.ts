@@ -1,7 +1,4 @@
-// interfaces/profile.interface.ts
-import mongoose from 'mongoose';
-
-export default interface IProfile extends mongoose.Document {
+export default interface IProfile {
   username: string;
   phoneNumber: string;
   dateOfBirth: Date;

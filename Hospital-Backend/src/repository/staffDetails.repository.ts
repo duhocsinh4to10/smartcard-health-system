@@ -1,24 +1,9 @@
-import IStaffDetails from "../interfaces/staffDetails.interface";
-import StaffDetails from "../models/staffDetails.model";
-import mongoose from "mongoose";
-
+import prisma from '../config/prisma';
+const db = prisma as any;
 class StaffDetailsRepository {
-  async create(details: IStaffDetails): Promise<IStaffDetails> {
-    const newDetails = new StaffDetails(details);
-    return newDetails.save();
-  }
-
-  async findByStaffId(staffId: string): Promise<IStaffDetails | null> {
-    return StaffDetails.findOne({ staffId });
-  }
-
-  async updateByStaffId(staffId: string, update: Partial<IStaffDetails>): Promise<IStaffDetails | null> {
-    return StaffDetails.findOneAndUpdate({ staffId }, { $set: update }, { new: true, upsert: true });
-  }
-
-  async deleteByStaffId(staffId: string): Promise<IStaffDetails | null> {
-    return StaffDetails.findOneAndDelete({ staffId });
-  }
+  async create(data: any): Promise<any> { return db.staffDetails.create({ data }); }
+  async findByStaffId(staffId: string): Promise<any | null> { return db.staffDetails.findUnique({ where: { staffId } }); }
+  async updateByStaffId(staffId: string, data: any): Promise<any> { return db.staffDetails.upsert({ where: { staffId }, create: { staffId, ...data }, update: data }); }
+  async deleteByStaffId(staffId: string): Promise<any | null> { return db.staffDetails.delete({ where: { staffId } }).catch(() => null); }
 }
-
 export default StaffDetailsRepository;

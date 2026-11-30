@@ -1,30 +1,10 @@
-import { IPatientDiagnosis } from "../models/patientDiagnosis.model";
-import PatientDiagnosis from "../models/patientDiagnosis.model";
-import GenericRepository from "./generic.repository";
-import mongoose, { UpdateQuery } from "mongoose";
-
-class PatientDiagnosisRepository extends GenericRepository<IPatientDiagnosis> {
-  constructor() {
-    super(PatientDiagnosis);
-  }
-
-  // Find diagnoses by patient ID
-  async findByPatientId(patientId: string): Promise<IPatientDiagnosis[]> {
-    return PatientDiagnosis.find({ patientId }).exec(); // Added .exec() for better query handling
-  }
-
-  // Update diagnosis by ID
-  async update(
-    id: string,
-    update: UpdateQuery<IPatientDiagnosis>
-  ): Promise<IPatientDiagnosis | null> {
-    return PatientDiagnosis.findByIdAndUpdate(id, update, { new: true });
-  }
-
-  // Delete diagnosis by ID
-  async delete(id: string): Promise<IPatientDiagnosis | null> {
-    return PatientDiagnosis.findByIdAndDelete(id);
-  }
+import prisma from '../config/prisma';
+const db = prisma as any;
+class PatientDiagnosisRepository {
+  async create(data: any): Promise<any> { return db.patientDiagnosis.create({ data }); }
+  async findByPatientId(patientId: string): Promise<any[]> { return db.patientDiagnosis.findMany({ where: { patientId } }); }
+  async findById(id: string): Promise<any | null> { return db.patientDiagnosis.findUnique({ where: { id } }); }
+  async update(id: string, data: any): Promise<any | null> { return db.patientDiagnosis.update({ where: { id }, data }).catch(() => null); }
+  async delete(id: string): Promise<any | null> { return db.patientDiagnosis.delete({ where: { id } }).catch(() => null); }
 }
-
 export default PatientDiagnosisRepository;

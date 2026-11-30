@@ -1,26 +1,9 @@
-// services/payment.service.ts
-import Payment from '../models/payment.model';
-import IPayment from '../interfaces/payment.interface';
-
+import PaymentRepository from '../repository/payment.repository';
 class PaymentService {
-  async create(paymentData: IPayment): Promise<IPayment> {
-    const newPayment = new Payment(paymentData);
-    // Simulate payment processing (e.g., validations, etc.)
-    newPayment.status = 'completed'; // For simplicity, mark the payment as completed
-    return newPayment.save();
-  }
-
-  async findAll(): Promise<IPayment[]> {
-    return Payment.find();
-  }
-
-  async findById(id: string): Promise<IPayment | null> {
-    return Payment.findById(id);
-  }
-
-  async delete(id: string): Promise<IPayment | null> {
-    return Payment.findByIdAndDelete(id);
-  }
+  private readonly repository = new PaymentRepository();
+  create(data: any) { return this.repository.create(data); }
+  findAll() { return this.repository.findAll(); }
+  findById(id: string) { return this.repository.findById(id); }
+  delete(id: string) { return this.repository.delete(id); }
 }
-
 export default PaymentService;

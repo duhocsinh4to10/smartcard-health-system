@@ -1,0 +1,142 @@
+generator client {
+  provider = "prisma-client-js"
+}
+
+datasource db {
+  provider = "postgresql"
+  url      = env("DATABASE_URL")
+}
+
+enum AppointmentStatus {
+  Active
+  Canceled
+  Completed
+}
+
+enum PaymentStatus {
+  pending
+  completed
+  failed
+}
+
+model User {
+  id        String   @id @default(cuid())
+  username  String
+  email     String   @unique
+  password  String
+  createdAt DateTime @default(now())
+  updatedAt DateTime @updatedAt
+}
+
+model Staff {
+  id                String         @id @default(cuid())
+  name              String
+  email             String         @unique
+  password          String
+  role              String
+  contactInformation String?
+  department        String?
+  schedule          Json?
+  createdAt         DateTime       @default(now())
+  updatedAt         DateTime       @updatedAt
+  appointments      Appointment[]
+  details           StaffDetails?
+}
+
+model StaffDetails {
+  id             String   @id @default(cuid())
+  staffId        String   @unique
+  workExperience String
+  about          String
+  degree         String
+  specialization String
+  createdAt      DateTime @default(now())
+  updatedAt      DateTime @updatedAt
+  staff          Staff    @relation(fields: [staffId], references: [id], onDelete: Cascade)
+}
+
+model Appointment {
+  id          String            @id @default(cuid())
+  staffId     String
+  date        DateTime
+  time        String
+  reason      String
+  patientName String
+  status      AppointmentStatus @default(Active)
+  createdAt   DateTime          @default(now())
+  updatedAt   DateTime          @updatedAt
+  staff       Staff             @relation(fields: [staffId], references: [id], onDelete: Restrict)
+}
+
+model PatientDiagnosis {
+  id               String   @id @default(cuid())
+  patientId        String
+  prescriptionId   String   @unique
+  prescriptionDate DateTime @default(now())
+  symptoms         String
+  diagnosis        String
+  drugs            Json
+  duration         String
+  additionalNotes  String?
+  createdAt        DateTime @default(now())
+  updatedAt        DateTime @updatedAt
+}
+
+model Profile {
+  id                     String   @id @default(cuid())
+  username               String
+  phoneNumber            String
+  dateOfBirth            DateTime
+  gender                 String
+  address                String
+  occupation             String?
+  emergencyContactName   String?
+  emergencyContactNumber String?
+  createdAt              DateTime @default(now())
+  updatedAt              DateTime @updatedAt
+}
+
+model Insurance {
+  id             String   @id @default(cuid())
+  insuranceId    String
+  policyNumber   String
+  provider       String
+  coverageAmount Float
+  premium        Float
+  startDate      DateTime
+  endDate        DateTime
+  createdAt      DateTime @default(now())
+  updatedAt      DateTime @updatedAt
+}
+
+model Payment {
+  id             String        @id @default(cuid())
+  cardNumber     String
+  cardHolder     String
+  expirationDate String
+  cvv            String
+  amount         Float
+  status         PaymentStatus @default(pending)
+  createdAt      DateTime      @default(now())
+  updatedAt      DateTime      @updatedAt
+}
+
+model Deposit {
+  id            String   @id @default(cuid())
+  amount        Float
+  reference     String
+  appointmentId String
+  proofPath     String
+  createdAt     DateTime @default(now())
+}
+
+model Schedule {
+  id        String   @id @default(cuid())
+  staffId   String
+  day       String
+  startTime String
+  endTime   String
+  notes     String?
+  createdAt DateTime @default(now())
+  updatedAt DateTime @updatedAt
+}

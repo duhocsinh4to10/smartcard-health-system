@@ -24,7 +24,7 @@ export const verifyToken = (req: AuthenticatedRequest, res: Response, next: Next
 
   try {
     // Verify the token and decode the payload
-    const decoded = jwt.verify(token, process.env.JWT_SECRET || 'JWT_SECRET');
+    const decoded = jwt.verify(token, process.env.JWT_SECRET || 'development-only-secret');
     req.user = decoded;  // Attach the decoded token payload to the request object
     next();  // Proceed to the next middleware or route handler
   } catch (error) {

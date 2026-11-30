@@ -1,29 +1,10 @@
-// repository/profile.repository.ts
-import IProfile from '../interfaces/profile.interface';
-import Profile from '../models/profile.model'; // Adjust based on your project structure
-import mongoose from 'mongoose';
-
+import prisma from '../config/prisma';
+const db = prisma as any;
 class ProfileRepository {
-  async create(data: IProfile): Promise<IProfile> {
-    const profile = new Profile(data);
-    return profile.save();
-  }
-
-  async findAll(): Promise<IProfile[]> {
-    return Profile.find();
-  }
-
-  async findById(id: string): Promise<IProfile | null> {
-    return Profile.findById(id);
-  }
-
-  async update(id: string, data: Partial<IProfile>): Promise<IProfile | null> {
-    return Profile.findByIdAndUpdate(id, data, { new: true });
-  }
-
-  async delete(id: string): Promise<IProfile | null> {
-    return Profile.findByIdAndDelete(id);
-  }
+  async create(data: any): Promise<any> { return db.profile.create({ data }); }
+  async findAll(): Promise<any[]> { return db.profile.findMany(); }
+  async findById(id: string): Promise<any | null> { return db.profile.findUnique({ where: { id } }); }
+  async update(id: string, data: any): Promise<any | null> { return db.profile.update({ where: { id }, data }).catch(() => null); }
+  async delete(id: string): Promise<any | null> { return db.profile.delete({ where: { id } }).catch(() => null); }
 }
-
 export default ProfileRepository;

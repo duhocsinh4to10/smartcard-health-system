@@ -1,10 +1,10 @@
+import 'dotenv/config';
 import express, { Application } from 'express';
 import cors from 'cors';
 import helmet from 'helmet';
 import morgan from 'morgan';
 import ErrorHandler from './helpers/error-handler';
 import Database from './config/db';
-import dotenv from 'dotenv';
 import AuthRoutes from './routes/AuthRoutes';
 import staffRoute from './routes/staff.route';
 import staffDetailsRoutes from './routes/staffDetails.routes';
@@ -35,7 +35,9 @@ class App {
   }
 
   private initConfig() {
-    new Database();
+    new Database().connect().catch((error: Error) => {
+      console.error(`PostgreSQL connection failed: ${error.message}`);
+    });
   }
 
   private initMiddlewares() {
@@ -44,10 +46,13 @@ class App {
     this.app.use(express.json());
     this.app.use(express.urlencoded({ extended: true }));
     this.app.use(morgan('combined')); // Add Morgan logging
-    dotenv.config();
   }
 
   private initRoutes() {
+    this.app.get('/health', (_req, res) => {
+      res.status(200).json({ status: 'ok' });
+    });
+
     this.app.use('/api/v1/staff', staffRoute);
     this.app.use('/api/v1/auth', AuthRoutes);
     this.app.use('/api/v1/staff-details', staffDetailsRoutes);

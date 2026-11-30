@@ -1,5 +1,5 @@
 import React, { useState, useEffect } from 'react';
-import { Button, Card, Container, Row, Col } from 'react-bootstrap';
+import { Button, Card, Container } from 'react-bootstrap';
 import { useNavigate } from 'react-router-dom';
 
 interface IDoctor {
@@ -17,24 +17,11 @@ interface IDoctor {
 
 const DoctorListPage: React.FC = () => {
   const [doctorList, setDoctorList] = useState<IDoctor[]>([]);
-  const [filteredDoctors, setFilteredDoctors] = useState<IDoctor[]>([]);
-  const [selectedDepartment, setSelectedDepartment] = useState<string>('All');
   const navigate = useNavigate();
 
   useEffect(() => {
     fetchDoctorsWithDetails();
   }, []);
-
-  useEffect(() => {
-    // Filter the doctor list based on the selected department
-    if (selectedDepartment === 'All') {
-      setFilteredDoctors(doctorList);
-    } else {
-      setFilteredDoctors(
-        doctorList.filter((doctor) => doctor.department === selectedDepartment)
-      );
-    }
-  }, [selectedDepartment, doctorList]);
 
   const fetchDoctorsWithDetails = async () => {
     try {
@@ -52,7 +39,6 @@ const DoctorListPage: React.FC = () => {
         })
       );
       setDoctorList(doctorsWithDetails);
-      setFilteredDoctors(doctorsWithDetails); // Initially show all doctors
     } catch (error) {
       console.error('Error fetching doctors:', error);
     }
@@ -79,16 +65,6 @@ const DoctorListPage: React.FC = () => {
   const handleBookAppointment = (doctorId: string) => {
     navigate(`/book-appointment/${doctorId}`);
   };
-
-  const departmentOptions = [
-    'All',
-    'General Physician',
-    'Gynecologist',
-    'Dermatologist',
-    'Pediatricians',
-    'Neurologist',
-    'Gastroenterologist',
-  ];
 
   return (
     <Container fluid>

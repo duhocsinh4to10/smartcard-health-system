@@ -1,43 +1,11 @@
-import Appointment from '../models/appointment.model';
-import IAppointment from '../interfaces/appointment.interface';
-import mongoose from 'mongoose';
-
+import prisma from '../config/prisma';
+const db = prisma as any;
 class AppointmentRepository {
-  async create(appointmentData: IAppointment): Promise<IAppointment> {
-    console.log(appointmentData);
-    const newAppointment = new Appointment(appointmentData);
-    console.log(newAppointment);
-    return newAppointment.save();
-  }
-
-  // Find all appointments and populate staffId with staff details
-  async findAll(): Promise<IAppointment[]> {
-    return Appointment.find().populate('staffId');
-  }
-
-  async findByDoctor(staffId: mongoose.Types.ObjectId): Promise<IAppointment[]> {
-    return Appointment.find({ staffId }).populate({
-      path: 'staffId',
-      match: { role: 'Doctor' }, // Ensure that the role is Doctor
-      select: 'name email specialization',
-    });
-  }
-
-  async findById(id: string): Promise<IAppointment | null> {
-    return Appointment.findById(id).populate({
-      path: 'staffId',
-      match: { role: 'Doctor' }, // Ensure that the role is Doctor
-      select: 'name email specialization',
-    });
-  }
-
-  async delete(id: string): Promise<IAppointment | null> {
-    return Appointment.findByIdAndDelete(id);
-  }
-
-  async update(id: string, updateData: Partial<IAppointment>): Promise<IAppointment | null> {
-    return Appointment.findByIdAndUpdate(id, updateData, { new: true });
-  }
+  async create(data: any): Promise<any> { return db.appointment.create({ data: { ...data, staffId: String(data.staffId) } }); }
+  async findAll(): Promise<any[]> { return db.appointment.findMany({ include: { staff: true } }); }
+  async findByDoctor(staffId: string): Promise<any[]> { return db.appointment.findMany({ where: { staffId }, include: { staff: true } }); }
+  async findById(id: string): Promise<any | null> { return db.appointment.findUnique({ where: { id }, include: { staff: true } }); }
+  async delete(id: string): Promise<any | null> { return db.appointment.delete({ where: { id } }).catch(() => null); }
+  async update(id: string, data: any): Promise<any | null> { return db.appointment.update({ where: { id }, data }).catch(() => null); }
 }
-
 export default AppointmentRepository;

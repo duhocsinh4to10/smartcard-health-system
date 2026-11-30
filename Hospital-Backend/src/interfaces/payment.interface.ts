@@ -1,15 +1,8 @@
-// interfaces/payment.interface.ts
-import mongoose from 'mongoose';
-
-interface IPayment extends mongoose.Document {
+export default interface IPayment {
   cardNumber: string;
   cardHolder: string;
   expirationDate: string;
   cvv: string;
   amount: number;
-  status: 'pending' | 'completed' | 'failed'; // Payment status
-  createdAt?: Date;  // Timestamp when the payment was created
-  updatedAt?: Date;  // Timestamp when the payment was last updated
+  status: 'pending' | 'completed' | 'failed';
 }
-
-export default IPayment;

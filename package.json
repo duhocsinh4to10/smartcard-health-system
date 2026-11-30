@@ -1,0 +1,18 @@
+{
+  "name": "smart-healthcare-system",
+  "private": true,
+  "version": "1.0.0",
+  "scripts": {
+    "install:all": "npm.cmd --prefix Hospital-Backend install && npm.cmd --prefix Hospital-Frontend install",
+    "dev:backend": "npm.cmd --prefix Hospital-Backend run dev",
+    "dev:frontend": "npm.cmd --prefix Hospital-Frontend run dev",
+    "db:up": "docker compose up -d postgres",
+    "db:down": "docker compose down",
+    "db:migrate": "npm.cmd --prefix Hospital-Backend run db:migrate",
+    "db:seed": "npm.cmd --prefix Hospital-Backend run db:seed",
+    "db:studio": "npm.cmd --prefix Hospital-Backend run db:studio",
+    "build:backend": "npm.cmd --prefix Hospital-Backend run build",
+    "build:frontend": "npm.cmd --prefix Hospital-Frontend run build",
+    "build": "npm.cmd run build:backend && npm.cmd run build:frontend"
+  }
+}

@@ -1,20 +1,10 @@
-import mongoose from "mongoose";
-
-interface IDrug {
-  drugName: string;
-  dosage: string;
-  frequency: string;
-}
-
-interface IPatientDiagnosis extends mongoose.Document {
-  patientId: string; // Reference to the patient
+export default interface IPatientDiagnosis {
+  patientId: string;
   prescriptionId: string;
-  prescriptionDate: Date; // Date the prescription is issued
+  prescriptionDate: Date;
   symptoms: string;
-  diagnosis: string; // Brief description of the patient’s condition
-  drugs: IDrug[]; // Array of drug details
-  duration: string; // Length of time the medication should be taken (e.g., 7 days)
-  additionalNotes: string; // Additional instructions for the patient (optional)
+  diagnosis: string;
+  drugs: { drugName: string; dosage: string; frequency: string }[];
+  duration: string;
+  additionalNotes?: string;
 }
-
-export default IPatientDiagnosis;

@@ -22,6 +22,7 @@ interface UserDetails {
 
 interface AuthResponse {
   token: string;
+  role?: string;
   staffDetails: StaffDetails;
   user: UserDetails;
 }

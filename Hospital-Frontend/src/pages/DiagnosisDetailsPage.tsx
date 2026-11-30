@@ -103,7 +103,7 @@ const DiagnosisDetailsPage: React.FC = () => {
 };
 
 // Inline CSS for styling
-const styles = {
+const styles: Record<string, React.CSSProperties> = {
   container: {
     margin: "20px auto",
     maxWidth: "95%", // Updated to be more responsive

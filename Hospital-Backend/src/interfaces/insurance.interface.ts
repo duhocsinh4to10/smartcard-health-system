@@ -1,7 +1,4 @@
-// interfaces/insurance.interface.ts
-import mongoose from 'mongoose';
-
-interface IInsurance extends mongoose.Document {
+export default interface IInsurance {
   insuranceId: string;
   policyNumber: string;
   provider: string;
@@ -10,5 +7,3 @@ interface IInsurance extends mongoose.Document {
   startDate: Date;
   endDate: Date;
 }
-
-export default IInsurance;

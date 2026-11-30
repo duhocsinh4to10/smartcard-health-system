@@ -1,9 +1,6 @@
 import { Request, Response } from "express";
 import bcrypt from 'bcrypt';
-import { IStaff } from "../models/staff.model";  // Import from the Mongoose model
-import { CustomSchedule } from "../interfaces/staff.interface";  // CustomSchedule can remain from interface
 import StaffService from "../services/staff.service";
-import User from "../models/User";
 
 class StaffController {
   private readonly staffService: StaffService;
@@ -15,17 +12,9 @@ class StaffController {
   async create(req: Request, res: Response) {
     try {
       // Use Partial<IStaff> to handle dynamic creation fields, including omitting _id
-      const userData: Partial<IStaff> = req.body;
+      const userData = req.body;
       const hashedPassword = await bcrypt.hash(userData.password as string, 10);
-
-      await User.create({
-        username: userData.email,
-        email: userData.email,
-        password: hashedPassword
-      });
-
-      // Create the staff member
-      const user = await this.staffService.create(userData as IStaff);
+      const user = await this.staffService.create({ ...userData, password: hashedPassword });
       res.status(201).json(user);
     } catch (error) {
       res.status(500).json({ message: (error as Error).message });

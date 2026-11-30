@@ -1,6 +1,4 @@
 import { Request, Response } from 'express';
-import mongoose from 'mongoose';
-import IAppointment from '../interfaces/appointment.interface';
 import AppointmentService from '../services/appointment.service';
 
 class AppointmentController {
@@ -12,8 +10,7 @@ class AppointmentController {
 
   async create(req: Request, res: Response) {
     try {
-      const appointmentData: IAppointment = req.body;
-      const appointment = await this.appointmentService.create(appointmentData);
+      const appointment = await this.appointmentService.create(req.body);
       res.status(201).json(appointment);
     } catch (error) {
       const err = error as Error;
@@ -34,8 +31,7 @@ class AppointmentController {
 
   async findByDoctor(req: Request, res: Response) {
     try {
-      const staffId = new mongoose.Types.ObjectId(req.params.staffId); // Convert staffId to ObjectId
-      const appointments = await this.appointmentService.findByDoctor(staffId);
+      const appointments = await this.appointmentService.findByDoctor(req.params.staffId);
       res.status(200).json(appointments);
     } catch (error) {
       const err = error as Error;
