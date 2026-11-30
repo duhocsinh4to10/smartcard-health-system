@@ -1,3 +1,5 @@
+import { displayLabel } from '../services/display';
+import { apiFetch } from '../services/api';
 import React, { useState, useEffect } from 'react';
 import { useNavigate, useParams } from 'react-router-dom';
 import { Form, Button, Container, Row, Col } from 'react-bootstrap';
@@ -6,23 +8,22 @@ import * as Yup from 'yup';
 import { toast, ToastContainer } from 'react-toastify';
 import 'react-toastify/dist/ReactToastify.css';
 
-// Phone number validation regex for Sri Lanka
-const phoneNumberRegex = /^(?:0|94|\+94)?(?:(11|21|23|24|25|26|27|31|32|33|34|35|36|37|38|41|45|47|51|52|54|55|57|63|65|66|67|81|912)(0|2|3|4|5|7|9)|7(0|1|2|5|6|7|8)\d)\d{6}$/;
+const phoneNumberRegex = /^\+?\d{9,15}$/;
 
 // Validation schema using Yup
 const validationSchema = Yup.object().shape({
   name: Yup.string()
-    .matches(/^[a-zA-Z\s]+$/, 'Name must contain only letters and spaces.')
-    .required('Name is required'),
+    .matches(/^[\p{L}\p{M}\s]+$/u, 'Họ tên chỉ gồm chữ cái và khoảng trắng.')
+    .required('Vui lòng nhập họ tên.'),
   email: Yup.string()
-    .email('Invalid email address')
-    .required('Email is required'),
+    .email('Địa chỉ email chưa hợp lệ.')
+    .required('Vui lòng nhập email.'),
   contactInformation: Yup.string()
-    .matches(phoneNumberRegex, 'Contact information must be a valid Sri Lankan phone number.')
-    .required('Contact information is required'),
+    .matches(phoneNumberRegex, 'Vui lòng nhập số điện thoại hợp lệ.')
+    .required('Vui lòng nhập số điện thoại.'),
   department: Yup.string()
-    .required('Department is required'),
-  role: Yup.string().required('Role is required'),
+    .required('Vui lòng chọn khoa.'),
+  role: Yup.string().required('Vui lòng chọn vai trò.'),
 });
 
 // List of hospital departments
@@ -60,9 +61,9 @@ const StaffUpdatePage: React.FC = () => {
   useEffect(() => {
     const fetchStaffDetails = async () => {
       try {
-        const response = await fetch(`http://localhost:3000/api/v1/staff/${id}`);
+        const response = await apiFetch(`/api/v1/staff/${id}`);
         if (!response.ok) {
-          throw new Error('Failed to fetch staff details');
+          throw new Error('Chưa tải được hồ sơ nhân viên.');
         }
         const data = await response.json();
         setInitialValues({
@@ -83,7 +84,7 @@ const StaffUpdatePage: React.FC = () => {
   // Handle form submission to update staff
   const handleUpdateStaff = async (values: typeof initialValues) => {
     try {
-      const response = await fetch(`http://localhost:3000/api/v1/staff/${id}`, {
+      const response = await apiFetch(`/api/v1/staff/${id}`, {
         method: 'PUT',
         headers: {
           'Content-Type': 'application/json',
@@ -92,10 +93,10 @@ const StaffUpdatePage: React.FC = () => {
       });
 
       if (!response.ok) {
-        throw new Error('Failed to update staff');
+        throw new Error('Chưa cập nhật được nhân viên.');
       }
 
-      toast.success('Staff updated successfully!', {
+      toast.success('Đã cập nhật nhân viên.', {
         position: 'top-right',
         autoClose: 3000,
         hideProgressBar: false,
@@ -110,7 +111,7 @@ const StaffUpdatePage: React.FC = () => {
 
     } catch (error) {
       console.error('Error updating staff:', error);
-      toast.error('Error updating staff, please try again.', {
+      toast.error('Chưa cập nhật được nhân viên. Vui lòng thử lại.', {
         position: 'top-right',
         autoClose: 5000,
         hideProgressBar: false,
@@ -122,12 +123,12 @@ const StaffUpdatePage: React.FC = () => {
   };
 
   return (
-    <Container fluid className="d-flex justify-content-center align-items-center" style={{ backgroundColor: '#f4f7fc', minHeight: '100vh' }}>
+    <Container fluid className="d-flex justify-content-center align-items-center" style={{ backgroundColor: '#f5f9f6', minHeight: '100vh' }}>
       <ToastContainer /> {/* Include Toast Container for displaying toasts */}
       <Row className="justify-content-center w-100">
         <Col xs={12} md={8} lg={6}>
           <div className="p-4 p-md-5 shadow-lg" style={{ backgroundColor: '#ffffff', borderRadius: '15px', maxWidth: '100%', width: '100%' }}>
-            <h2 className="text-center mb-4" style={{ color: '#007bff' }}>Update Staff</h2>
+            <h2 className="text-center mb-4" style={{ color: '#08796e' }}>Cập nhật nhân viên</h2>
 
             <Formik
               initialValues={initialValues}
@@ -145,10 +146,10 @@ const StaffUpdatePage: React.FC = () => {
               }) => (
                 <Form noValidate onSubmit={handleSubmit}>
                   <Form.Group controlId="formName" className="mb-3">
-                    <Form.Label>Name</Form.Label>
+                    <Form.Label>Họ tên</Form.Label>
                     <Form.Control
                       type="text"
-                      placeholder="Enter name"
+                      placeholder="Nhập họ tên"
                       name="name"
                       value={values.name}
                       onChange={handleChange}
@@ -166,7 +167,7 @@ const StaffUpdatePage: React.FC = () => {
                     <Form.Label>Email</Form.Label>
                     <Form.Control
                       type="email"
-                      placeholder="Enter email"
+                      placeholder="Nhập email"
                       name="email"
                       value={values.email}
                       onChange={handleChange}
@@ -181,7 +182,7 @@ const StaffUpdatePage: React.FC = () => {
                   </Form.Group>
 
                   <Form.Group controlId="formRole" className="mb-3">
-                    <Form.Label>Role</Form.Label>
+                    <Form.Label>Vai trò</Form.Label>
                     <Form.Control
                       as="select"
                       name="role"
@@ -191,10 +192,10 @@ const StaffUpdatePage: React.FC = () => {
                       className="form-control-lg"
                       style={{ borderRadius: '8px', padding: '12px' }}
                     >
-                      <option value="">Select Role</option>
+                      <option value="">Chọn vai trò</option>
                       {roles.map((role) => (
                         <option key={role} value={role}>
-                          {role}
+                          {displayLabel(role)}
                         </option>
                       ))}
                     </Form.Control>
@@ -204,10 +205,10 @@ const StaffUpdatePage: React.FC = () => {
                   </Form.Group>
 
                   <Form.Group controlId="formContactInformation" className="mb-3">
-                    <Form.Label>Contact Information</Form.Label>
+                    <Form.Label>Thông tin liên hệ</Form.Label>
                     <Form.Control
                       type="text"
-                      placeholder="Enter contact information"
+                      placeholder="Nhập số điện thoại"
                       name="contactInformation"
                       value={values.contactInformation}
                       onChange={handleChange}
@@ -222,7 +223,7 @@ const StaffUpdatePage: React.FC = () => {
                   </Form.Group>
 
                   <Form.Group controlId="formDepartment" className="mb-4">
-                    <Form.Label>Department</Form.Label>
+                    <Form.Label>Khoa</Form.Label>
                     <Form.Control
                       as="select"
                       name="department"
@@ -232,10 +233,10 @@ const StaffUpdatePage: React.FC = () => {
                       className="form-control-lg"
                       style={{ borderRadius: '8px', padding: '12px' }}
                     >
-                      <option value="">Select Department</option>
+                      <option value="">Chọn khoa</option>
                       {departments.map((department) => (
                         <option key={department} value={department}>
-                          {department}
+                          {displayLabel(department)}
                         </option>
                       ))}
                     </Form.Control>
@@ -249,14 +250,14 @@ const StaffUpdatePage: React.FC = () => {
                     type="submit"
                     className="w-100 btn-lg"
                     style={{
-                      backgroundColor: '#007bff',
+                      backgroundColor: '#08796e',
                       borderRadius: '8px',
                       padding: '14px',
                       fontSize: '18px',
                       border: 'none',
                     }}
                   >
-                    Update Staff
+                    Cập nhật nhân viên
                   </Button>
                 </Form>
               )}

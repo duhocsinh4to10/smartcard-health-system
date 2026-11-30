@@ -1,3 +1,4 @@
+import { apiFetch } from '../services/api';
 import React, { useState } from "react";
 import { Form, Button, Alert, Row, Col } from "react-bootstrap";
 import { useNavigate, useParams } from "react-router-dom";
@@ -52,8 +53,8 @@ const PatientDiagnosisPage: React.FC = () => {
   const handleSubmit = async (e: React.FormEvent) => {
     e.preventDefault();
     try {
-      const response = await fetch(
-        `http://localhost:3000/api/v1/patient-diagnosis/${id}`,
+      const response = await apiFetch(
+        `/api/v1/patient-diagnosis/${id}`,
         {
           method: "POST",
           headers: {
@@ -64,14 +65,14 @@ const PatientDiagnosisPage: React.FC = () => {
       );
 
       if (!response.ok) {
-        throw new Error("Failed to add diagnosis");
+        throw new Error("Chưa thêm được chẩn đoán.");
       }
 
-      setMessage("Diagnosis added successfully");
+      setMessage("Đã thêm chẩn đoán.");
       setTimeout(() => navigate(`/patient-diagnoses/${id}`), 2000);
     } catch (error) {
       console.error("Error adding diagnosis:", error);
-      setMessage("Error adding diagnosis");
+      setMessage("Chưa thêm được chẩn đoán.");
     }
   };
 
@@ -96,7 +97,7 @@ const PatientDiagnosisPage: React.FC = () => {
   };
 
   const handleCancel = () => {
-    navigate(`/patient-list/${diagnosis.patientId}`);
+    navigate("/patient-list");
   };
 
   const addDrug = () => {
@@ -119,8 +120,8 @@ const PatientDiagnosisPage: React.FC = () => {
     padding: "20px",
     borderRadius: "12px",
     boxShadow: "0 6px 12px rgba(0, 0, 0, 0.1)",
-    backgroundColor: "#dce9ff",
-    border: "2px solid #007bff",
+    backgroundColor: "#edf7f3",
+    border: "2px solid #08796e",
   };
 
   const titleStyle: React.CSSProperties = {
@@ -134,9 +135,9 @@ const PatientDiagnosisPage: React.FC = () => {
   const buttonStyle: React.CSSProperties = {
     marginTop: "20px",
     marginBottom: "10px",
-    backgroundColor: "#007bff",
+    backgroundColor: "#08796e",
     borderRadius: "5px",
-    borderColor: "#007bff",
+    borderColor: "#08796e",
     fontSize: "16px",
     padding: "10px 20px",
     fontWeight: "bold",
@@ -166,7 +167,7 @@ const PatientDiagnosisPage: React.FC = () => {
     marginBottom: "15px",
     backgroundColor: "#e9ecef",
     borderRadius: "10px",
-    border: "2px solid #007bff",
+    border: "2px solid #08796e",
   };
 
   const inputStyle: React.CSSProperties = {
@@ -177,7 +178,7 @@ const PatientDiagnosisPage: React.FC = () => {
   };
 
   const inputFocusStyle: React.CSSProperties = {
-    border: "2px solid #3348b6",
+    border: "2px solid #175e56",
     borderRadius: "10px",
     padding: "10px",
     backgroundColor: "#f9f9f9",
@@ -185,9 +186,9 @@ const PatientDiagnosisPage: React.FC = () => {
 
   return (
     <div style={containerStyle}>
-      <h1 style={titleStyle}>Prescription Form</h1>
+      <h1 style={titleStyle}>Lập đơn thuốc</h1>
       {message && (
-        <Alert variant={message.includes("success") ? "success" : "danger"}>
+        <Alert variant={message.startsWith("Đã") ? "success" : "danger"}>
           {message}
         </Alert>
       )}
@@ -195,7 +196,7 @@ const PatientDiagnosisPage: React.FC = () => {
         <Row>
           <Col xs={12}>
             <Form.Group controlId="prescriptionId">
-              <Form.Label style={labelStyle}>Prescription ID</Form.Label>
+              <Form.Label style={labelStyle}>Mã đơn thuốc</Form.Label>
               <Form.Control
                 type="text"
                 name="prescriptionId"
@@ -216,13 +217,13 @@ const PatientDiagnosisPage: React.FC = () => {
         <Row>
           <Col xs={12}>
             <Form.Group controlId="symptoms">
-              <Form.Label style={labelStyle}>Symptoms</Form.Label>
+              <Form.Label style={labelStyle}>Triệu chứng</Form.Label>
               <Form.Control
                 as="textarea"
                 rows={3}
                 name="symptoms"
                 value={diagnosis.symptoms}
-                placeholder="Add any symptoms"
+                placeholder="Nhập triệu chứng"
                 onChange={handleChange}
                 required
                 style={focusedFields["symptoms"] ? inputFocusStyle : inputStyle}
@@ -236,12 +237,12 @@ const PatientDiagnosisPage: React.FC = () => {
         <Row>
           <Col xs={12}>
             <Form.Group controlId="diagnosis">
-              <Form.Label style={labelStyle}>Diagnosis</Form.Label>
+              <Form.Label style={labelStyle}>Chẩn đoán</Form.Label>
               <Form.Control
                 type="text"
                 name="diagnosis"
                 value={diagnosis.diagnosis}
-                placeholder="Add diagnosis"
+                placeholder="Nhập chẩn đoán"
                 onChange={handleChange}
                 required
                 style={
@@ -256,16 +257,16 @@ const PatientDiagnosisPage: React.FC = () => {
 
         {diagnosis.drugs.map((drug, index) => (
           <div key={index} style={drugContainerStyle}>
-            <h4>Drug {index + 1}</h4>
+            <h4>Thuốc {index + 1}</h4>
             <Row>
               <Col xs={12}>
                 <Form.Group controlId={`drugName-${index}`}>
-                  <Form.Label style={labelStyle}>Drug Name</Form.Label>
+                  <Form.Label style={labelStyle}>Tên thuốc</Form.Label>
                   <Form.Control
                     type="text"
                     name="drug.drugName"
                     value={drug.drugName}
-                    placeholder="Add Drug Name"
+                    placeholder="Nhập tên thuốc"
                     onChange={(e) => handleChange(e, index)}
                     required
                     style={
@@ -281,13 +282,13 @@ const PatientDiagnosisPage: React.FC = () => {
               <Col xs={12}>
                 <Form.Group controlId={`dosage-${index}`}>
                   <Form.Label style={labelStyle}>
-                    Dosage (e.g., 500 mg)
+                    Liều dùng
                   </Form.Label>
                   <Form.Control
                     type="text"
                     name="drug.dosage"
                     value={drug.dosage}
-                    placeholder="Add Drug Dosage"
+                    placeholder="Nhập liều dùng"
                     onChange={(e) => handleChange(e, index)}
                     required
                     style={
@@ -303,13 +304,13 @@ const PatientDiagnosisPage: React.FC = () => {
               <Col xs={12}>
                 <Form.Group controlId={`frequency-${index}`}>
                   <Form.Label style={labelStyle}>
-                    Frequency (e.g., twice daily)
+                    Số lần dùng
                   </Form.Label>
                   <Form.Control
                     type="text"
                     name="drug.frequency"
                     value={drug.frequency}
-                    placeholder="Add Drug Frequency"
+                    placeholder="Nhập số lần dùng"
                     onChange={(e) => handleChange(e, index)}
                     required
                     style={
@@ -331,20 +332,20 @@ const PatientDiagnosisPage: React.FC = () => {
           onClick={addDrug}
           style={{ marginBottom: "20px", borderRadius: "5px" }}
         >
-          Add Drug
+          Thêm thuốc
         </Button>
 
         <Row>
           <Col xs={12}>
             <Form.Group controlId="duration">
               <Form.Label style={labelStyle}>
-                Duration (e.g., 7 days)
+                Thời gian dùng
               </Form.Label>
               <Form.Control
                 type="text"
                 name="duration"
                 value={diagnosis.duration}
-                placeholder="Add Duration"
+                placeholder="Nhập thời gian điều trị"
                 onChange={handleChange}
                 required
                 style={focusedFields["duration"] ? inputFocusStyle : inputStyle}
@@ -358,13 +359,13 @@ const PatientDiagnosisPage: React.FC = () => {
         <Row>
           <Col xs={12}>
             <Form.Group controlId="additionalNotes">
-              <Form.Label style={labelStyle}>Additional Notes</Form.Label>
+              <Form.Label style={labelStyle}>Ghi chú</Form.Label>
               <Form.Control
                 as="textarea"
                 rows={3}
                 name="additionalNotes"
                 value={diagnosis.additionalNotes}
-                placeholder="Add Any Additional Notes"
+                placeholder="Nhập ghi chú bổ sung"
                 onChange={handleChange}
                 style={
                   focusedFields["additionalNotes"]
@@ -379,14 +380,14 @@ const PatientDiagnosisPage: React.FC = () => {
         </Row>
 
         <Button type="submit" style={buttonStyle}>
-          Submit Diagnosis
+          Lưu chẩn đoán
         </Button>
         <Button
           variant="danger"
           onClick={handleCancel}
           style={cancelButtonStyle}
         >
-          Cancel
+          Hủy
         </Button>
       </Form>
     </div>

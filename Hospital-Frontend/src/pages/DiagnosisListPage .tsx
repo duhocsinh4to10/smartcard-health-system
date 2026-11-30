@@ -1,11 +1,14 @@
-import React, { useState, useEffect, CSSProperties } from "react";
+import { useList } from '../services/useList';
+import { ListStatus } from '../components/ListStatus';
+import { apiFetch } from '../services/api';
+import React, { useState, CSSProperties } from "react";
 import { Table, Button, Alert, Container } from "react-bootstrap";
 import { useParams, useNavigate } from "react-router-dom";
 import QRCode from "react-qr-code";
 
 // Interface for diagnosis information
 interface IPatientDiagnosis {
-  _id: string;
+  id: string;
   prescriptionId: string;
   prescriptionDate: string; // Adjust format if necessary
   diagnosis: string;
@@ -14,31 +17,12 @@ interface IPatientDiagnosis {
 
 const DiagnosisListPage: React.FC = () => {
   const { patientId } = useParams<{ patientId: string }>(); // Get patientId from URL params
+  const canEdit = ['DOCTOR', 'ADMIN'].includes(localStorage.getItem('role') || '');
   const navigate = useNavigate();
-  const [diagnoses, setDiagnoses] = useState<IPatientDiagnosis[]>([]);
+  const list = useList<IPatientDiagnosis>('/api/v1/patient-diagnosis/patient/' + patientId);
+  const diagnoses = list.rows;
   const [message, setMessage] = useState<string | null>(null);
   const [showQRCode, setShowQRCode] = useState(false); // State to toggle QR code visibility
-
-  useEffect(() => {
-    fetchDiagnoses();
-  }, []);
-
-  // Fetch diagnoses by patient ID
-  const fetchDiagnoses = async () => {
-    try {
-      const response = await fetch(
-        `http://localhost:3000/api/v1/patient-diagnosis/patient/${patientId}`
-      );
-      if (!response.ok) {
-        throw new Error("Failed to fetch diagnoses");
-      }
-      const data = await response.json();
-      setDiagnoses(data);
-    } catch (error) {
-      console.error("Error fetching diagnoses:", error);
-      setMessage("Error fetching diagnoses");
-    }
-  };
 
   // Handle view diagnosis details
   const handleViewDetails = (id: string) => {
@@ -48,30 +32,28 @@ const DiagnosisListPage: React.FC = () => {
   // Handle delete diagnosis
   const handleDelete = async (id: string) => {
     const confirmed = window.confirm(
-      "Are you sure you want to delete this diagnosis?"
+      "Bạn muốn xóa chẩn đoán này?"
     );
     if (!confirmed) return;
 
     try {
-      const response = await fetch(
-        `http://localhost:3000/api/v1/patient-diagnosis/${id}`,
+      const response = await apiFetch(
+        `/api/v1/patient-diagnosis/${id}`,
         {
           method: "DELETE",
         }
       );
 
       if (!response.ok) {
-        throw new Error("Failed to delete diagnosis");
+        throw new Error("Chưa xóa được chẩn đoán.");
       }
 
       // Remove deleted diagnosis from the list
-      setDiagnoses((prevList) =>
-        prevList.filter((diagnosis) => diagnosis._id !== id)
-      );
-      setMessage("Diagnosis deleted successfully");
+      list.retry();
+      setMessage("Đã xóa chẩn đoán.");
     } catch (error) {
-      console.error("Error deleting diagnosis:", error);
-      setMessage("Error deleting diagnosis");
+      console.error("Chưa xóa được chẩn đoán.:", error);
+      setMessage("Chưa xóa được chẩn đoán.");
     }
   };
 
@@ -90,10 +72,10 @@ const DiagnosisListPage: React.FC = () => {
 
   return (
     <Container style={styles.container}>
-      <h1 style={styles.title}>Diagnoses for Patient</h1>
+      <h1 style={styles.title}>Lịch sử khám</h1>
       {message && (
         <Alert
-          variant={message.includes("success") ? "success" : "danger"}
+          variant={message.startsWith("Đã") ? "success" : "danger"}
           style={styles.alert}
         >
           {message}
@@ -107,7 +89,7 @@ const DiagnosisListPage: React.FC = () => {
         className="mb-3"
         style={styles.button}
       >
-        {showQRCode ? "Hide QR Code" : "Generate QR Code"}
+        {showQRCode ? "Ẩn mã QR" : "Tạo mã QR"}
       </Button>
 
       {/* Display the QR code if the state is toggled on */}
@@ -117,58 +99,57 @@ const DiagnosisListPage: React.FC = () => {
         </div>
       )}
 
+      <ListStatus {...list} empty="Bệnh nhân chưa có chẩn đoán." />
       {diagnoses.length > 0 ? (
-        <Table striped bordered hover responsive="sm" style={styles.table}>
+        <Table className="directory-table" striped bordered hover responsive="sm" style={styles.table}>
           <thead style={styles.tableHeader}>
             <tr>
-              <th style={styles.tableCell}>Prescription ID</th>
-              <th style={styles.tableCell}>Prescription Date</th>
-              <th style={styles.tableCell}>Diagnosis</th>
-              <th style={styles.tableCell}>Additional Notes</th>
-              <th style={styles.actionCell}>Actions</th>
+              <th style={styles.tableCell}>Mã đơn thuốc</th>
+              <th style={styles.tableCell}>Ngày kê đơn</th>
+              <th style={styles.tableCell}>Chẩn đoán</th>
+              <th style={styles.tableCell}>Ghi chú</th>
+              <th style={styles.actionCell}>Thao tác</th>
             </tr>
           </thead>
           <tbody>
             {diagnoses.map((diagnosis) => (
-              <tr key={diagnosis._id}>
-                <td style={styles.tableCell}>{diagnosis.prescriptionId}</td>
-                <td style={styles.tableCell}>
-                  {new Date(diagnosis.prescriptionDate).toLocaleDateString()}
+              <tr key={diagnosis.id}>
+                <td data-label="Mã đơn thuốc" style={styles.tableCell}>{diagnosis.prescriptionId}</td>
+                <td data-label="Ngày kê đơn" style={styles.tableCell}>
+                  {new Date(diagnosis.prescriptionDate).toLocaleDateString('vi-VN')}
                 </td>
-                <td style={styles.tableCell}>{diagnosis.diagnosis}</td>
-                <td style={styles.tableCell}>{diagnosis.additionalNotes}</td>
+                <td data-label="Chẩn đoán" style={styles.tableCell}>{diagnosis.diagnosis}</td>
+                <td data-label="Ghi chú" style={styles.tableCell}>{diagnosis.additionalNotes}</td>
                 <td style={styles.actionCell}>
                   <Button
                     variant="info"
                     className="me-2"
-                    onClick={() => handleViewDetails(diagnosis._id)}
+                    onClick={() => handleViewDetails(diagnosis.id)}
                     style={{ ...styles.actionButton, ...styles.infoButton }}
                   >
-                    View Details
+                    Xem chi tiết
                   </Button>
-                  <Button
+                  {canEdit && <><Button
                     variant="warning"
                     className="me-2"
-                    onClick={() => handleUpdate(diagnosis._id)}
+                    onClick={() => handleUpdate(diagnosis.id)}
                     style={{ ...styles.actionButton, ...styles.warningButton }}
                   >
-                    Update
+                    Cập nhật
                   </Button>
                   <Button
                     variant="danger"
-                    onClick={() => handleDelete(diagnosis._id)}
+                    onClick={() => handleDelete(diagnosis.id)}
                     style={{ ...styles.actionButton, ...styles.dangerButton }}
                   >
-                    Delete
-                  </Button>
+                    Xóa
+                  </Button></>}
                 </td>
               </tr>
             ))}
           </tbody>
         </Table>
-      ) : (
-        <p style={styles.noData}>No diagnoses found for this patient.</p>
-      )}
+      ) : null}
     </Container>
   );
 };
@@ -181,7 +162,7 @@ const styles: { [key: string]: CSSProperties } = {
     marginBottom: "60px",
     backgroundColor: "#f8f9fa",
     borderRadius: "10px",
-    border: "4px solid #007bff",
+    border: "4px solid #08796e",
     boxShadow: "0 6px 12px rgba(0, 0, 0, 0.1)",
     maxWidth: "1300px",
   },
@@ -211,7 +192,7 @@ const styles: { [key: string]: CSSProperties } = {
   },
   tableHeader: {
     fontSize: "14px",
-    backgroundColor: "#007bff",
+    backgroundColor: "#08796e",
     color: "#ffffff",
   },
   tableCell: {

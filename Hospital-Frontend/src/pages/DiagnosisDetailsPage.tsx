@@ -1,3 +1,4 @@
+import { apiFetch } from '../services/api';
 import React, { useEffect, useState } from "react";
 import { useParams, useNavigate } from "react-router-dom";
 import { Button, Alert, Card } from "react-bootstrap";
@@ -10,7 +11,7 @@ interface IDrug {
 }
 
 interface IPatientDiagnosis {
-  _id: string;
+  id: string;
   prescriptionId: string;
   prescriptionDate: string;
   symptoms: string;
@@ -33,48 +34,48 @@ const DiagnosisDetailsPage: React.FC = () => {
   // Fetch diagnosis details by ID
   const fetchDiagnosisDetails = async () => {
     try {
-      const response = await fetch(
-        `http://localhost:3000/api/v1/patient-diagnosis/${diagnosisId}`
+      const response = await apiFetch(
+        `/api/v1/patient-diagnosis/${diagnosisId}`
       );
       if (!response.ok) {
-        throw new Error("Failed to fetch diagnosis details");
+        throw new Error("Chưa tải được chi tiết chẩn đoán.");
       }
       const data = await response.json();
       setDiagnosis(data);
     } catch (error) {
       console.error("Error fetching diagnosis details:", error);
-      setMessage("Error fetching diagnosis details");
+      setMessage("Không tải được chi tiết chẩn đoán.");
     }
   };
 
   return (
     <div style={styles.container}>
-      <h1 style={styles.header}>Diagnosis Details</h1>
+      <h1 style={styles.header}>Chi tiết chẩn đoán</h1>
       {message && <Alert variant="danger">{message}</Alert>}
 
       {diagnosis ? (
         <Card style={styles.card}>
           <Card.Body>
             <Card.Title style={styles.title}>
-              Prescription ID: {diagnosis.prescriptionId}
+              Mã đơn thuốc: {diagnosis.prescriptionId}
             </Card.Title>
             <Card.Subtitle className="mb-2 text-muted">
-              Prescription Date:{" "}
-              {new Date(diagnosis.prescriptionDate).toLocaleDateString()}
+              Ngày kê đơn:{" "}
+              {new Date(diagnosis.prescriptionDate).toLocaleDateString('vi-VN')}
             </Card.Subtitle>
             <Card.Text>
-              <strong>Symptoms:</strong> {diagnosis.symptoms}
+              <strong>Triệu chứng:</strong> {diagnosis.symptoms}
             </Card.Text>
             <Card.Text>
-              <strong>Diagnosis:</strong> {diagnosis.diagnosis}
+              <strong>Chẩn đoán:</strong> {diagnosis.diagnosis}
             </Card.Text>
             <Card.Text>
-              <strong>Duration:</strong> {diagnosis.duration}
+              <strong>Thời gian điều trị:</strong> {diagnosis.duration}
             </Card.Text>
             <Card.Text>
-              <strong>Additional Notes:</strong> {diagnosis.additionalNotes}
+              <strong>Ghi chú:</strong> {diagnosis.additionalNotes}
             </Card.Text>
-            <strong>Drugs Prescribed:</strong>
+            <strong>Thuốc được kê:</strong>
             {diagnosis.drugs.length > 0 ? (
               <ul>
                 {diagnosis.drugs.map((drug, index) => (
@@ -84,19 +85,19 @@ const DiagnosisDetailsPage: React.FC = () => {
                 ))}
               </ul>
             ) : (
-              <p>No drugs prescribed</p>
+              <p>Chưa có thuốc được kê</p>
             )}
             <Button
               variant="primary"
               onClick={() => navigate(-1)}
               style={styles.button}
             >
-              Back
+              Quay lại
             </Button>
           </Card.Body>
         </Card>
       ) : (
-        <p>Loading diagnosis details...</p>
+        <p>Đang tải chẩn đoán…</p>
       )}
     </div>
   );
@@ -108,9 +109,9 @@ const styles: Record<string, React.CSSProperties> = {
     margin: "20px auto",
     maxWidth: "95%", // Updated to be more responsive
     padding: "20px",
-    backgroundColor: "#dce9ff",
+    backgroundColor: "#edf7f3",
     borderRadius: "8px",
-    border: "8px solid #2963f9",
+    border: "8px solid #08796e",
     boxShadow: "0px 4px 8px rgba(0, 0, 0, 0.1)",
   },
   header: {

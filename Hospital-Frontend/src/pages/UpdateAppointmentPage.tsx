@@ -1,3 +1,4 @@
+import { apiFetch } from '../services/api';
 import React, { useState, useEffect } from 'react';
 import { Form, Button, Container, Row, Col, Alert } from 'react-bootstrap';
 import { useParams, useNavigate } from 'react-router-dom';
@@ -7,7 +8,7 @@ interface AppointmentFormState {
   time: string;
   reason: string;
   patientName: string;
-  doctorId: string; 
+  staffId: string;
 }
 
 const UpdateAppointmentPage: React.FC = () => {
@@ -17,9 +18,9 @@ const UpdateAppointmentPage: React.FC = () => {
     time: '',
     reason: '',
     patientName: '',
-    doctorId: '',
+    staffId: '',
   });
-  const [validated, setValidated] = useState(false); 
+  const [validated, setValidated] = useState(false);
   const [message, setMessage] = useState<string | null>(null);
   const navigate = useNavigate();
 
@@ -31,21 +32,21 @@ const UpdateAppointmentPage: React.FC = () => {
 
   const fetchAppointment = async () => {
     try {
-      const response = await fetch(`http://localhost:3000/api/v1/appointments/${id}`);
+      const response = await apiFetch(`/api/v1/appointments/${id}`);
       if (response.ok) {
         const data = await response.json();
         setAppointmentData({
-          date: data.date.split('T')[0], 
+          date: data.date.split('T')[0],
           time: data.time,
           reason: data.reason,
           patientName: data.patientName,
-          doctorId: data.staffId, 
+          staffId: data.staffId,
         });
       } else {
-        setMessage('Failed to fetch appointment');
+        setMessage('Chưa tải được lịch hẹn.');
       }
     } catch (error) {
-      setMessage('Error fetching appointment');
+      setMessage('Không tải được lịch hẹn.');
     }
   };
 
@@ -60,7 +61,7 @@ const UpdateAppointmentPage: React.FC = () => {
   const handleSubmit = async (e: React.FormEvent<HTMLFormElement>) => {
     e.preventDefault();
     const form = e.currentTarget;
-    
+
     if (!form.checkValidity()) {
       e.stopPropagation();
       setValidated(true);
@@ -68,56 +69,56 @@ const UpdateAppointmentPage: React.FC = () => {
     }
 
     if (!appointmentData.date || !appointmentData.time || !appointmentData.reason || !appointmentData.patientName) {
-      setMessage('Please fill in all fields.');
+      setMessage('Vui lòng điền đủ thông tin.');
       return;
     }
 
-    const namePattern = /^[A-Za-z\s]+$/; 
+    const namePattern = /^[\p{L}\p{M}\s]+$/u;
     if (!namePattern.test(appointmentData.patientName)) {
-      setMessage('Patient name can only contain letters and spaces.');
+      setMessage('Họ tên chỉ gồm chữ cái và khoảng trắng.');
       return;
     }
 
     try {
-      const response = await fetch(`http://localhost:3000/api/v1/appointments/${id}`, {
+      const response = await apiFetch(`/api/v1/appointments/${id}`, {
         method: 'PUT',
         headers: {
           'Content-Type': 'application/json',
         },
-        body: JSON.stringify(appointmentData),
+        body: JSON.stringify({ ...appointmentData, date: new Date(appointmentData.date).toISOString() }),
       });
 
       if (response.ok) {
-        setMessage('Appointment updated successfully!');
+        setMessage('Đã cập nhật lịch hẹn.');
         navigate('/appointments');
       } else {
         const errorData = await response.json();
-        setMessage(`Error: ${errorData.message || 'An error occurred'}`);
+        setMessage(errorData.message || 'Chưa cập nhật được lịch hẹn.');
       }
     } catch (error) {
-      setMessage('Error updating appointment. Please try again later.');
+      setMessage('Chưa cập nhật được lịch hẹn. Vui lòng thử lại.');
     }
-    setValidated(true); 
+    setValidated(true);
   };
 
   return (
-    <Container 
+    <Container
       style={{
         marginTop: '30px',
-        backgroundColor: '#f0f4ff', 
-        padding: '25px', 
-        borderRadius: '10px', 
-        boxShadow: '0 4px 12px rgba(0, 0, 0, 0.1)', 
-        backgroundImage: 'linear-gradient(135deg, #e6e9ff 0%, #fefefe 100%)',
+        backgroundColor: '#eff7f3',
+        padding: '25px',
+        borderRadius: '10px',
+        boxShadow: '0 4px 12px rgba(0, 0, 0, 0.1)',
+        backgroundImage: 'linear-gradient(135deg, #e6f3eb 0%, #fefefe 100%)',
       }}
     >
-      <h2 style={{ color: '#0056b3', marginBottom: '20px', fontWeight: 'bold', textAlign: 'center' }}>
-        Update Appointment
+      <h2 style={{ color: '#075c55', marginBottom: '20px', fontWeight: 'bold', textAlign: 'center' }}>
+        Cập nhật lịch hẹn
       </h2>
-      {message && <Alert variant={message.startsWith('Error') ? 'danger' : 'success'}>{message}</Alert>}
+      {message && <Alert variant={message.startsWith('Đã') ? 'success' : 'danger'}>{message}</Alert>}
       <Form noValidate validated={validated} onSubmit={handleSubmit}>
         <Form.Group as={Row} className="mb-3" controlId="formDate">
-          <Form.Label column sm={2} style={{ fontWeight: 'bold' }}>Date:</Form.Label>
+          <Form.Label column sm={2} style={{ fontWeight: 'bold' }}>Ngày:</Form.Label>
           <Col sm={10}>
             <Form.Control
               type="date"
@@ -127,27 +128,27 @@ const UpdateAppointmentPage: React.FC = () => {
               required
               style={{ borderRadius: '6px', padding: '10px', borderColor: '#ccc' }}
             />
-            <Form.Control.Feedback type="invalid">Please provide a valid date.</Form.Control.Feedback>
+            <Form.Control.Feedback type="invalid">Vui lòng chọn ngày hợp lệ.</Form.Control.Feedback>
           </Col>
         </Form.Group>
 
         <Form.Group as={Row} className="mb-3" controlId="formTime">
-          <Form.Label column sm={2} style={{ fontWeight: 'bold' }}>Time:</Form.Label>
+          <Form.Label column sm={2} style={{ fontWeight: 'bold' }}>Giờ:</Form.Label>
           <Col sm={10}>
             <Form.Control
-              type="time"
+              type="text"
               name="time"
               value={appointmentData.time}
               onChange={handleInputChange}
               required
               style={{ borderRadius: '6px', padding: '10px', borderColor: '#ccc' }}
             />
-            <Form.Control.Feedback type="invalid">Please select a valid time.</Form.Control.Feedback>
+            <Form.Control.Feedback type="invalid">Vui lòng chọn giờ khám.</Form.Control.Feedback>
           </Col>
         </Form.Group>
 
         <Form.Group as={Row} className="mb-3" controlId="formReason">
-          <Form.Label column sm={2} style={{ fontWeight: 'bold' }}>Reason:</Form.Label>
+          <Form.Label column sm={2} style={{ fontWeight: 'bold' }}>Lý do khám:</Form.Label>
           <Col sm={10}>
             <Form.Control
               type="text"
@@ -157,12 +158,12 @@ const UpdateAppointmentPage: React.FC = () => {
               required
               style={{ borderRadius: '6px', padding: '10px', borderColor: '#ccc' }}
             />
-            <Form.Control.Feedback type="invalid">Please provide a reason for the appointment.</Form.Control.Feedback>
+            <Form.Control.Feedback type="invalid">Vui lòng nhập lý do khám.</Form.Control.Feedback>
           </Col>
         </Form.Group>
 
         <Form.Group as={Row} className="mb-3" controlId="formPatientName">
-          <Form.Label column sm={2} style={{ fontWeight: 'bold' }}>Patient Name:</Form.Label>
+          <Form.Label column sm={2} style={{ fontWeight: 'bold' }}>Họ tên bệnh nhân:</Form.Label>
           <Col sm={10}>
             <Form.Control
               type="text"
@@ -170,28 +171,28 @@ const UpdateAppointmentPage: React.FC = () => {
               value={appointmentData.patientName}
               onChange={handleInputChange}
               required
-              pattern="[A-Za-z\s]+"
+
               style={{ borderRadius: '6px', padding: '10px', borderColor: '#ccc' }}
             />
-            <Form.Control.Feedback type="invalid">Patient name can only contain letters and spaces.</Form.Control.Feedback>
+            <Form.Control.Feedback type="invalid">Họ tên chỉ gồm chữ cái và khoảng trắng.</Form.Control.Feedback>
           </Col>
         </Form.Group>
 
-        <Button 
-          variant="primary" 
-          type="submit" 
-          style={{ 
-            width: '100%', 
-            padding: '10px', 
-            borderRadius: '8px', 
-            backgroundColor: '#0056b3',
-            boxShadow: '0 4px 8px rgba(0, 0, 0, 0.1)', 
+        <Button
+          variant="primary"
+          type="submit"
+          style={{
+            width: '100%',
+            padding: '10px',
+            borderRadius: '8px',
+            backgroundColor: '#075c55',
+            boxShadow: '0 4px 8px rgba(0, 0, 0, 0.1)',
             fontSize: '18px',
           }}
-          onMouseEnter={(e) => e.currentTarget.style.backgroundColor = '#004494'}
-          onMouseLeave={(e) => e.currentTarget.style.backgroundColor = '#0056b3'}
+          onMouseEnter={(e) => e.currentTarget.style.backgroundColor = '#125b54'}
+          onMouseLeave={(e) => e.currentTarget.style.backgroundColor = '#075c55'}
         >
-          Update Appointment
+          Cập nhật lịch hẹn
         </Button>
       </Form>
     </Container>

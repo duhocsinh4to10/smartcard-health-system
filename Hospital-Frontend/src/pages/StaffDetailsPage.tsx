@@ -1,3 +1,5 @@
+import { displayLabel } from '../services/display';
+import { apiFetch } from '../services/api';
 import React, { useState, useEffect } from 'react';
 import { useParams } from 'react-router-dom';
 import { Form, Button, Modal, Container, Row, Col } from 'react-bootstrap';
@@ -46,9 +48,9 @@ const StaffDetailsPage: React.FC = () => {
 
   const fetchStaff = async () => {
     try {
-      const response = await fetch(`http://localhost:3000/api/v1/staff/${staffId}`);
+      const response = await apiFetch(`/api/v1/staff/${staffId}`);
       if (!response.ok) {
-        throw new Error('Failed to fetch staff info');
+        throw new Error('Chưa tải được thông tin nhân viên.');
       }
       const data = await response.json();
       setStaff({
@@ -65,9 +67,9 @@ const StaffDetailsPage: React.FC = () => {
 
   const fetchStaffDetails = async () => {
     try {
-      const response = await fetch(`http://localhost:3000/api/v1/staff-details/${staffId}`);
+      const response = await apiFetch(`/api/v1/staff-details/${staffId}`);
       if (!response.ok) {
-        throw new Error('Failed to fetch staff details');
+        throw new Error('Chưa tải được hồ sơ nhân viên.');
       }
       const data = await response.json();
       setDetails({
@@ -84,22 +86,22 @@ const StaffDetailsPage: React.FC = () => {
   // Validation schema using Yup
   const validationSchema = Yup.object().shape({
     workExperience: Yup.number()
-      .typeError('Work Experience must be a number')
-      .min(1, 'Work Experience must be at least 1 year')
-      .max(50, 'Work Experience must be less than or equal to 50 years')
-      .required('Work Experience is required'),
-    about: Yup.string().required('About information is required'),
+      .typeError('Số năm kinh nghiệm phải là một số.')
+      .min(1, 'Kinh nghiệm phải từ 1 năm trở lên.')
+      .max(50, 'Kinh nghiệm tối đa là 50 năm.')
+      .required('Vui lòng nhập số năm kinh nghiệm.'),
+    about: Yup.string().required('Vui lòng nhập phần giới thiệu.'),
     degree: Yup.string()
-      .matches(/^[a-zA-Z\s]+$/, 'Degree must not contain numbers or special characters')
-      .required('Degree is required'),
+      .matches(/^[\p{L}\p{M}\s]+$/u, 'Vui lòng nhập tên bằng cấp bằng chữ.')
+      .required('Vui lòng nhập bằng cấp.'),
     specialization: Yup.string()
-      .matches(/^[a-zA-Z\s]+$/, 'Specialization must not contain numbers or special characters')
-      .required('Specialization is required'),
+      .matches(/^[\p{L}\p{M}\s]+$/u, 'Vui lòng nhập tên chuyên khoa bằng chữ.')
+      .required('Vui lòng nhập chuyên khoa.'),
   });
 
   const handleSubmit = async (values: IStaffDetails) => {
     try {
-      const response = await fetch(`http://localhost:3000/api/v1/staff-details/${staffId}`, {
+      const response = await apiFetch(`/api/v1/staff-details/${staffId}`, {
         method: 'PUT',
         headers: {
           'Content-Type': 'application/json',
@@ -108,12 +110,12 @@ const StaffDetailsPage: React.FC = () => {
       });
 
       if (!response.ok) {
-        throw new Error('Failed to update staff details');
+        throw new Error('Chưa cập nhật được hồ sơ nhân viên.');
       }
 
       const updatedDetails = await response.json();
       setDetails(updatedDetails);
-      alert('Staff details updated successfully');
+      alert('Đã cập nhật hồ sơ nhân viên.');
       setShowModal(false);
     } catch (error) {
       console.error('Error updating staff details:', error);
@@ -125,22 +127,22 @@ const StaffDetailsPage: React.FC = () => {
       <Row>
         <Col md={6} className="mx-auto">
           <div className="shadow-lg p-4 rounded" style={styles.detailsContainer}>
-            <h1 className="text-center mb-4" style={styles.heading}>Staff Details</h1>
-            <h3 style={styles.subheading}>Basic Information</h3>
-            <p><strong>Name:</strong> {staff.name}</p>
+            <h1 className="text-center mb-4" style={styles.heading}>Hồ sơ nhân viên</h1>
+            <h3 style={styles.subheading}>Thông tin cơ bản</h3>
+            <p><strong>Họ tên:</strong> {staff.name}</p>
             <p><strong>Email:</strong> {staff.email}</p>
-            <p><strong>Role:</strong> {staff.role}</p>
-            <p><strong>Contact Information:</strong> {staff.contactInformation}</p>
-            <p><strong>Department:</strong> {staff.department}</p>
+            <p><strong>Vai trò:</strong> {displayLabel(staff.role)}</p>
+            <p><strong>Thông tin liên hệ:</strong> {staff.contactInformation}</p>
+            <p><strong>Khoa:</strong> {displayLabel(staff.department)}</p>
 
-            <h3 style={styles.subheading}>Additional Information</h3>
-            <p><strong>Work Experience:</strong> {details.workExperience} years</p>
-            <p><strong>About:</strong> {details.about}</p>
-            <p><strong>Degree:</strong> {details.degree}</p>
-            <p><strong>Specialization:</strong> {details.specialization}</p>
+            <h3 style={styles.subheading}>Thông tin bổ sung</h3>
+            <p><strong>Kinh nghiệm:</strong> {details.workExperience} năm</p>
+            <p><strong>Giới thiệu:</strong> {details.about}</p>
+            <p><strong>Bằng cấp:</strong> {details.degree}</p>
+            <p><strong>Chuyên khoa:</strong> {displayLabel(details.specialization)}</p>
 
             <Button variant="info" className="mt-3 w-100" onClick={() => setShowModal(true)} style={styles.editButton}>
-              Edit Details
+              Chỉnh sửa hồ sơ
             </Button>
           </div>
         </Col>
@@ -148,8 +150,8 @@ const StaffDetailsPage: React.FC = () => {
 
       {/* Edit Modal */}
       <Modal show={showModal} onHide={() => setShowModal(false)} centered>
-        <Modal.Header closeButton>
-          <Modal.Title>Edit Staff Details</Modal.Title>
+        <Modal.Header closeButton closeLabel="Đóng">
+          <Modal.Title>Cập nhật hồ sơ nhân viên</Modal.Title>
         </Modal.Header>
         <Modal.Body>
           <Formik
@@ -161,11 +163,11 @@ const StaffDetailsPage: React.FC = () => {
             {({ values, errors, touched, handleChange, handleSubmit }) => (
               <Form onSubmit={handleSubmit}>
                 <Form.Group controlId="formWorkExperience">
-                  <Form.Label>Work Experience</Form.Label>
+                  <Form.Label>Kinh nghiệm</Form.Label>
                   <Form.Control
                     type="text"
                     name="workExperience"
-                    placeholder="Enter work experience"
+                    placeholder="Nhập số năm kinh nghiệm"
                     value={values.workExperience}
                     onChange={handleChange}
                     isInvalid={touched.workExperience && !!errors.workExperience}
@@ -176,11 +178,11 @@ const StaffDetailsPage: React.FC = () => {
                 </Form.Group>
 
                 <Form.Group controlId="formAbout">
-                  <Form.Label>About</Form.Label>
+                  <Form.Label>Giới thiệu</Form.Label>
                   <Form.Control
                     type="text"
                     name="about"
-                    placeholder="Enter about information"
+                    placeholder="Nhập phần giới thiệu"
                     value={values.about}
                     onChange={handleChange}
                     isInvalid={touched.about && !!errors.about}
@@ -191,11 +193,11 @@ const StaffDetailsPage: React.FC = () => {
                 </Form.Group>
 
                 <Form.Group controlId="formDegree">
-                  <Form.Label>Degree</Form.Label>
+                  <Form.Label>Bằng cấp</Form.Label>
                   <Form.Control
                     type="text"
                     name="degree"
-                    placeholder="Enter degree"
+                    placeholder="Nhập bằng cấp"
                     value={values.degree}
                     onChange={handleChange}
                     isInvalid={touched.degree && !!errors.degree}
@@ -206,11 +208,11 @@ const StaffDetailsPage: React.FC = () => {
                 </Form.Group>
 
                 <Form.Group controlId="formSpecialization">
-                  <Form.Label>Specialization</Form.Label>
+                  <Form.Label>Chuyên khoa</Form.Label>
                   <Form.Control
                     type="text"
                     name="specialization"
-                    placeholder="Enter specialization"
+                    placeholder="Nhập chuyên khoa"
                     value={values.specialization}
                     onChange={handleChange}
                     isInvalid={touched.specialization && !!errors.specialization}
@@ -221,7 +223,7 @@ const StaffDetailsPage: React.FC = () => {
                 </Form.Group>
 
                 <Button variant="primary" type="submit" className="mt-3 w-100">
-                  Save Changes
+                  Lưu thay đổi
                 </Button>
               </Form>
             )}
@@ -229,7 +231,7 @@ const StaffDetailsPage: React.FC = () => {
         </Modal.Body>
         <Modal.Footer>
           <Button variant="secondary" onClick={() => setShowModal(false)}>
-            Close
+            Đóng
           </Button>
         </Modal.Footer>
       </Modal>
@@ -248,7 +250,7 @@ const styles = {
   heading: {
     fontSize: '2.5rem',
     fontWeight: 'bold',
-    color: '#007bff',
+    color: '#08796e',
   },
   subheading: {
     fontSize: '1.25rem',

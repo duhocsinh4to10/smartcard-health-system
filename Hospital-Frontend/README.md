@@ -1,22 +1,22 @@
 # React + TypeScript + Vite
 
-This template provides a minimal setup to get React working in Vite with HMR and some ESLint rules.
+Giao diện hệ thống dùng React, TypeScript và Vite. Trong quá trình phát triển, Vite tự cập nhật giao diện khi lưu tệp. Xem [hướng dẫn chạy local](../README.md) để kết nối API và đăng nhập bằng tài khoản mẫu.
 
-Currently, two official plugins are available:
+Hai trình bổ trợ React cho Vite gồm
 
-- [@vitejs/plugin-react](https://github.com/vitejs/vite-plugin-react/blob/main/packages/plugin-react/README.md) uses [Babel](https://babeljs.io/) for Fast Refresh
-- [@vitejs/plugin-react-swc](https://github.com/vitejs/vite-plugin-react-swc) uses [SWC](https://swc.rs/) for Fast Refresh
+- [@vitejs/plugin-react](https://github.com/vitejs/vite-plugin-react/blob/main/packages/plugin-react/README.md) dùng [Babel](https://babeljs.io/) để cập nhật nhanh khi phát triển
+- [@vitejs/plugin-react-swc](https://github.com/vitejs/vite-plugin-react-swc) dùng [SWC](https://swc.rs/) để cập nhật nhanh khi phát triển
 
-## Expanding the ESLint configuration
+## Mở rộng cấu hình ESLint
 
-If you are developing a production application, we recommend updating the configuration to enable type aware lint rules:
+Có thể bật các quy tắc dùng thông tin kiểu TypeScript trước khi triển khai ứng dụng.
 
-- Configure the top-level `parserOptions` property like this:
+- Đặt `parserOptions` trong `languageOptions` theo ví dụ dưới đây.
 
 ```js
 export default tseslint.config({
   languageOptions: {
-    // other options...
+    // các tùy chọn khác
     parserOptions: {
       project: ['./tsconfig.node.json', './tsconfig.app.json'],
       tsconfigRootDir: import.meta.dirname,
@@ -25,24 +25,24 @@ export default tseslint.config({
 })
 ```
 
-- Replace `tseslint.configs.recommended` to `tseslint.configs.recommendedTypeChecked` or `tseslint.configs.strictTypeChecked`
-- Optionally add `...tseslint.configs.stylisticTypeChecked`
-- Install [eslint-plugin-react](https://github.com/jsx-eslint/eslint-plugin-react) and update the config:
+- Thay `tseslint.configs.recommended` bằng `tseslint.configs.recommendedTypeChecked` hoặc `tseslint.configs.strictTypeChecked`
+- Có thể thêm `...tseslint.configs.stylisticTypeChecked`
+- Cài [eslint-plugin-react](https://github.com/jsx-eslint/eslint-plugin-react) và cập nhật cấu hình.
 
 ```js
 // eslint.config.js
 import react from 'eslint-plugin-react'
 
 export default tseslint.config({
-  // Set the react version
+  // Đặt phiên bản React
   settings: { react: { version: '18.3' } },
   plugins: {
-    // Add the react plugin
+    // Bật trình bổ trợ React
     react,
   },
   rules: {
-    // other rules...
-    // Enable its recommended rules
+    // các quy tắc khác
+    // Bật các quy tắc khuyến nghị
     ...react.configs.recommended.rules,
     ...react.configs['jsx-runtime'].rules,
   },

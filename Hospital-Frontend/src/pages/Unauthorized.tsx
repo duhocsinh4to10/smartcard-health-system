@@ -2,7 +2,7 @@
 import React from 'react';
 
 const Unauthorized: React.FC = () => {
-  return <div>You do not have permission to access this page.</div>;
+  return <div>Bạn không có quyền xem trang này.</div>;
 };
 
 export default Unauthorized;

@@ -2,7 +2,7 @@
 import React from 'react';
 import { Table, Button } from 'react-bootstrap';
 import InsuranceService, { IInsurance } from '../services/InsuranceService';
-import { formatDate } from '../utils/formatDate'; // Import formatDate utility
+const formatDate = (value: string) => new Date(value).toLocaleDateString('vi-VN', { timeZone: 'Asia/Ho_Chi_Minh' });
 import '../assets/InsuranceList.css'; // Import your custom CSS
 
 interface InsuranceListProps {
@@ -13,6 +13,7 @@ interface InsuranceListProps {
 
 const InsuranceList: React.FC<InsuranceListProps> = ({ insurances, onEdit, onDelete }) => {
   const handleDelete = async (id: string) => {
+    if (!window.confirm('Xóa hợp đồng bảo hiểm này?')) return;
     try {
       await InsuranceService.delete(id);
       onDelete(); // Refresh the list after deletion
@@ -26,19 +27,19 @@ const InsuranceList: React.FC<InsuranceListProps> = ({ insurances, onEdit, onDel
       <Table responsive striped bordered hover>
         <thead>
           <tr>
-            <th>Insurance ID</th>
-            <th>Policy Number</th>
-            <th>Provider</th>
-            <th>Coverage Amount</th>
-            <th>Premium</th>
-            <th>Start Date</th>
-            <th>End Date</th>
-            <th>Actions</th>
+            <th>Mã bảo hiểm</th>
+            <th>Số hợp đồng</th>
+            <th>Đơn vị bảo hiểm</th>
+            <th>Mức bảo hiểm</th>
+            <th>Phí bảo hiểm</th>
+            <th>Ngày bắt đầu</th>
+            <th>Ngày kết thúc</th>
+            <th>Thao tác</th>
           </tr>
         </thead>
         <tbody>
           {insurances.map((insurance) => (
-            <tr key={insurance._id}>
+            <tr key={insurance.id}>
               <td>{insurance.insuranceId}</td>
               <td>{insurance.policyNumber}</td>
               <td>{insurance.provider}</td>
@@ -52,13 +53,13 @@ const InsuranceList: React.FC<InsuranceListProps> = ({ insurances, onEdit, onDel
                   onClick={() => onEdit(insurance)}
                   className="me-2"
                 >
-                  Edit
+                  Chỉnh sửa
                 </Button>
                 <Button
                   variant="danger"
-                  onClick={() => handleDelete(insurance._id!)}
+                  onClick={() => handleDelete(insurance.id!)}
                 >
-                  Delete
+                  Xóa
                 </Button>
               </td>
             </tr>
@@ -69,20 +70,20 @@ const InsuranceList: React.FC<InsuranceListProps> = ({ insurances, onEdit, onDel
       {/* Mobile View Display */}
       <div className="d-md-none">
         {insurances.map((insurance) => (
-          <div key={insurance._id} className="mobile-insurance-card">
-            <h5>Insurance ID: {insurance.insuranceId}</h5>
-            <p><strong>Policy Number:</strong> {insurance.policyNumber}</p>
-            <p><strong>Provider:</strong> {insurance.provider}</p>
-            <p><strong>Coverage Amount:</strong> {insurance.coverageAmount}</p>
-            <p><strong>Premium:</strong> {insurance.premium}</p>
-            <p><strong>Start Date:</strong> {formatDate(insurance.startDate)}</p>
-            <p><strong>End Date:</strong> {formatDate(insurance.endDate)}</p>
+          <div key={insurance.id} className="mobile-insurance-card">
+            <h5>Mã bảo hiểm: {insurance.insuranceId}</h5>
+            <p><strong>Số hợp đồng:</strong> {insurance.policyNumber}</p>
+            <p><strong>Đơn vị bảo hiểm:</strong> {insurance.provider}</p>
+            <p><strong>Mức bảo hiểm:</strong> {insurance.coverageAmount}</p>
+            <p><strong>Phí bảo hiểm:</strong> {insurance.premium}</p>
+            <p><strong>Ngày bắt đầu:</strong> {formatDate(insurance.startDate)}</p>
+            <p><strong>Ngày kết thúc:</strong> {formatDate(insurance.endDate)}</p>
             <div className="mobile-actions">
               <Button variant="warning" onClick={() => onEdit(insurance)} className="me-2">
-                Edit
+                Chỉnh sửa
               </Button>
-              <Button variant="danger" onClick={() => handleDelete(insurance._id!)}>
-                Delete
+              <Button variant="danger" onClick={() => handleDelete(insurance.id!)}>
+                Xóa
               </Button>
             </div>
           </div>

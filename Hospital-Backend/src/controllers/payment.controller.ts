@@ -17,9 +17,9 @@ class PaymentController {
     } catch (error) {
       if (error instanceof Error) {
         // Now error is properly typed as an Error object
-        res.status(500).json({ message: 'Payment failed', error: error.message });
+        res.status(500).json({ message: 'Thanh toán chưa thành công.', error: error.message });
       } else {
-        res.status(500).json({ message: 'Payment failed', error: 'Unknown error' });
+        res.status(500).json({ message: 'Thanh toán chưa thành công.', error: 'Đã xảy ra lỗi.' });
       }
     }
   }
@@ -33,7 +33,7 @@ class PaymentController {
       if (error instanceof Error) {
         res.status(500).json({ message: error.message });
       } else {
-        res.status(500).json({ message: 'Unknown error occurred' });
+        res.status(500).json({ message: 'Đã xảy ra lỗi.' });
       }
     }
   }
@@ -43,7 +43,7 @@ class PaymentController {
     try {
       const payment = await this.paymentService.findById(req.params.id);
       if (!payment) {
-        res.status(404).json({ message: 'Payment not found' });
+        res.status(404).json({ message: 'Không tìm thấy giao dịch.' });
       } else {
         res.status(200).json(payment);
       }
@@ -51,7 +51,7 @@ class PaymentController {
       if (error instanceof Error) {
         res.status(500).json({ message: error.message });
       } else {
-        res.status(500).json({ message: 'Unknown error occurred' });
+        res.status(500).json({ message: 'Đã xảy ra lỗi.' });
       }
     }
   }
@@ -61,15 +61,15 @@ class PaymentController {
     try {
       const payment = await this.paymentService.delete(req.params.id);
       if (!payment) {
-        res.status(404).json({ message: 'Payment not found' });
+        res.status(404).json({ message: 'Không tìm thấy giao dịch.' });
       } else {
-        res.status(200).json({ message: 'Payment deleted successfully' });
+        res.status(200).json({ message: 'Đã xóa giao dịch.' });
       }
     } catch (error) {
       if (error instanceof Error) {
         res.status(500).json({ message: error.message });
       } else {
-        res.status(500).json({ message: 'Unknown error occurred' });
+        res.status(500).json({ message: 'Đã xảy ra lỗi.' });
       }
     }
   }

@@ -61,6 +61,7 @@ model Appointment {
   date        DateTime
   time        String
   reason      String
+  patientId   String?
   patientName String
   status      AppointmentStatus @default(Active)
   createdAt   DateTime          @default(now())
@@ -97,6 +98,7 @@ model Profile {
 }
 
 model Insurance {
+  ownerId        String?
   id             String   @id @default(cuid())
   insuranceId    String
   policyNumber   String
@@ -139,4 +141,11 @@ model Schedule {
   notes     String?
   createdAt DateTime @default(now())
   updatedAt DateTime @updatedAt
+}
+model Checkout {
+  sessionId String @id
+  ownerId String
+  amount Int
+  createdAt DateTime @default(now())
+  @@index([ownerId])
 }

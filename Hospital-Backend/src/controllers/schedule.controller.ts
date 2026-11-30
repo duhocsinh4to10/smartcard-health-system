@@ -19,7 +19,7 @@ class ScheduleController {
         if (error instanceof Error) {
           res.status(500).json({ message: error.message });
         } else {
-          res.status(500).json({ message: "Unknown error occurred" });
+          res.status(500).json({ message: "Đã xảy ra lỗi." });
         }
       }
     }
@@ -29,7 +29,7 @@ class ScheduleController {
         const staffId = req.params.staffId;
         const schedule = await this.scheduleService.getScheduleByStaffId(staffId);
         if (!schedule) {
-          res.status(404).json({ message: "No schedule found" });
+          res.status(404).json({ message: "Chưa có lịch làm việc." });
         } else {
           res.status(200).json(schedule);
         }
@@ -37,7 +37,7 @@ class ScheduleController {
         if (error instanceof Error) {
           res.status(500).json({ message: error.message });
         } else {
-          res.status(500).json({ message: "Unknown error occurred" });
+          res.status(500).json({ message: "Đã xảy ra lỗi." });
         }
       }
     }
@@ -51,7 +51,7 @@ class ScheduleController {
         if (error instanceof Error) {
           res.status(500).json({ message: error.message });
         } else {
-          res.status(500).json({ message: "Unknown error occurred" });
+          res.status(500).json({ message: "Đã xảy ra lỗi." });
         }
       }
     }
@@ -60,12 +60,12 @@ class ScheduleController {
       try {
         const staffId = req.params.staffId;
         await this.scheduleService.deleteSchedule(staffId);
-        res.status(200).json({ message: "Schedule deleted" });
+        res.status(200).json({ message: "Đã xóa lịch làm việc." });
       } catch (error) {
         if (error instanceof Error) {
           res.status(500).json({ message: error.message });
         } else {
-          res.status(500).json({ message: "Unknown error occurred" });
+          res.status(500).json({ message: "Đã xảy ra lỗi." });
         }
       }
     }

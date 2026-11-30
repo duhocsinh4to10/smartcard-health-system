@@ -10,7 +10,7 @@ class BankDepositController {
 
       // Check if the file was uploaded
       if (!depositProof) {
-        res.status(400).json({ error: 'Deposit proof (PDF) is required.' });
+        res.status(400).json({ error: 'Vui lòng chọn biên lai dạng PDF.' });
         return; // Ensure the method ends after sending the response
       }
 
@@ -24,12 +24,12 @@ class BankDepositController {
       // });
 
       // Send success response
-      res.status(200).json({ message: 'Bank deposit submitted successfully!', proofPath: depositProof.path });
+      res.status(200).json({ message: 'Đã gửi biên lai chuyển khoản.', proofPath: depositProof.path });
     } catch (error) {
       if (error instanceof Error) {
         res.status(500).json({ error: error.message });
       } else {
-        res.status(500).json({ error: 'An unknown error occurred.' });
+        res.status(500).json({ error: 'Đã xảy ra lỗi.' });
       }
     }
   }

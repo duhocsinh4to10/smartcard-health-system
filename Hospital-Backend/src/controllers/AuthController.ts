@@ -11,12 +11,12 @@ export class AuthController {
   }
 
   public register = asyncHandler(async (req: Request, res: Response): Promise<void> => {
-    const { username, email, password, role } = req.body;
-    const newStaff = await this.authService.register(username, email, password, role);
+    const { username, email, password } = req.body;
+    const newStaff = await this.authService.register(username, email, password);
     if (newStaff) {
-      res.status(201).json({ message: 'Staff registered successfully', staff: newStaff });
+      res.status(201).json({ message: 'Đã đăng ký tài khoản.', staff: newStaff });
     } else {
-      res.status(400).json({ message: 'Staff registration failed' });
+      res.status(400).json({ message: 'Đăng ký chưa thành công.' });
     }
   });
 
@@ -26,7 +26,7 @@ export class AuthController {
     if (result) {
       res.status(200).json(result);
     } else {
-      res.status(401).json({ message: 'Invalid credentials' });
+      res.status(401).json({ message: 'Email hoặc mật khẩu không đúng.' });
     }
   });
 }

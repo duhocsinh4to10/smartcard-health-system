@@ -1,26 +1,24 @@
 import bcrypt from 'bcrypt';
 import jwt from 'jsonwebtoken';
 import prisma from '../config/prisma';
-const db = prisma as any;
+import { jwtSecret } from '../middlewares/access';
 
 export class AuthService {
-  private readonly jwtSecret = process.env.JWT_SECRET || 'development-only-secret';
-
-  public async register(username: string, email: string, password: string, role = 'PATIENT'): Promise<any> {
-    const hashedPassword = await bcrypt.hash(password, 10);
-    return db.$transaction(async (tx: any) => {
-      const user = await tx.user.create({ data: { username, email, password: hashedPassword } });
-      const staff = await tx.staff.create({ data: { name: username, email, role, password: hashedPassword } });
-      return { user, staff };
+  async register(name: string, email: string, password: string) {
+    const hash = await bcrypt.hash(password, 10);
+    return prisma.$transaction(async tx => {
+      await tx.user.create({ data: { username: name, email, password: hash } });
+      return tx.staff.create({ data: { name, email, role: 'PATIENT', password: hash } });
     });
   }
 
-  public async login(email: string, password: string): Promise<any> {
-    const user = await db.user.findUnique({ where: { email } });
-    if (!user || !(await bcrypt.compare(password, user.password))) throw new Error('Username & Password Incorrect');
-    const staff = await db.staff.findUnique({ where: { email } });
-    if (!staff) throw new Error('Staff member not found for the user');
-    const token = jwt.sign({ userId: user.id, staffId: staff.id, role: staff.role }, this.jwtSecret, { expiresIn: '24h' });
-    return { token, staffDetails: staff, user: { ...user, password: undefined }, role: staff.role };
+  async login(email: string, password: string) {
+    const account = await prisma.staff.findUnique({ where: { email }, select: {
+      id: true, email: true, name: true, role: true, password: true
+    } });
+    if (!account || !(await bcrypt.compare(password, account.password))) return null;
+    const { password: _hash, ...staff } = account;
+    const token = jwt.sign({ staffId: staff.id, role: staff.role }, jwtSecret(), { expiresIn: '24h' });
+    return { token, staffDetails: staff, role: staff.role, user: { username: staff.name, email } };
   }
 }

@@ -18,9 +18,9 @@ class InsuranceController {
     } catch (error) {
       if (error instanceof Error) {
         // Now error is properly typed as an Error object
-        res.status(500).json({ message: 'Failed to create insurance', error: error.message });
+        res.status(500).json({ message: 'Chưa tạo được bảo hiểm.', error: error.message });
       } else {
-        res.status(500).json({ message: 'Failed to create insurance', error: 'Unknown error' });
+        res.status(500).json({ message: 'Chưa tạo được bảo hiểm.', error: 'Đã xảy ra lỗi.' });
       }
     }
   }
@@ -32,9 +32,9 @@ class InsuranceController {
       res.status(200).json(insurances);
     } catch (error) {
       if (error instanceof Error) {
-        res.status(500).json({ message: 'Failed to retrieve insurances', error: error.message });
+        res.status(500).json({ message: 'Chưa tra cứu được danh sách bảo hiểm.', error: error.message });
       } else {
-        res.status(500).json({ message: 'Failed to retrieve insurances', error: 'Unknown error' });
+        res.status(500).json({ message: 'Chưa tra cứu được danh sách bảo hiểm.', error: 'Đã xảy ra lỗi.' });
       }
     }
   }
@@ -44,15 +44,15 @@ class InsuranceController {
     try {
       const insurance = await this.insuranceRepository.findById(req.params.id);
       if (!insurance) {
-        res.status(404).json({ message: 'Insurance not found' });
+        res.status(404).json({ message: 'Không tìm thấy bảo hiểm.' });
       } else {
         res.status(200).json(insurance);
       }
     } catch (error) {
       if (error instanceof Error) {
-        res.status(500).json({ message: 'Failed to retrieve insurance', error: error.message });
+        res.status(500).json({ message: 'Chưa tra cứu được bảo hiểm.', error: error.message });
       } else {
-        res.status(500).json({ message: 'Failed to retrieve insurance', error: 'Unknown error' });
+        res.status(500).json({ message: 'Chưa tra cứu được bảo hiểm.', error: 'Đã xảy ra lỗi.' });
       }
     }
   }
@@ -62,15 +62,15 @@ class InsuranceController {
     try {
       const insurance = await this.insuranceRepository.update(req.params.id, req.body);
       if (!insurance) {
-        res.status(404).json({ message: 'Insurance not found' });
+        res.status(404).json({ message: 'Không tìm thấy bảo hiểm.' });
       } else {
         res.status(200).json(insurance);
       }
     } catch (error) {
       if (error instanceof Error) {
-        res.status(500).json({ message: 'Failed to update insurance', error: error.message });
+        res.status(500).json({ message: 'Chưa cập nhật được bảo hiểm.', error: error.message });
       } else {
-        res.status(500).json({ message: 'Failed to update insurance', error: 'Unknown error' });
+        res.status(500).json({ message: 'Chưa cập nhật được bảo hiểm.', error: 'Đã xảy ra lỗi.' });
       }
     }
   }
@@ -80,15 +80,15 @@ class InsuranceController {
     try {
       const insurance = await this.insuranceRepository.delete(req.params.id);
       if (!insurance) {
-        res.status(404).json({ message: 'Insurance not found' });
+        res.status(404).json({ message: 'Không tìm thấy bảo hiểm.' });
       } else {
-        res.status(200).json({ message: 'Insurance deleted successfully' });
+        res.status(200).json({ message: 'Đã xóa bảo hiểm.' });
       }
     } catch (error) {
       if (error instanceof Error) {
-        res.status(500).json({ message: 'Failed to delete insurance', error: error.message });
+        res.status(500).json({ message: 'Chưa xóa được bảo hiểm.', error: error.message });
       } else {
-        res.status(500).json({ message: 'Failed to delete insurance', error: 'Unknown error' });
+        res.status(500).json({ message: 'Chưa xóa được bảo hiểm.', error: 'Đã xảy ra lỗi.' });
       }
     }
   }

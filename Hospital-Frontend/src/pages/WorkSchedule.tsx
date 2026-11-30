@@ -1,3 +1,5 @@
+import { displayLabel, displayTime } from '../services/display';
+import { apiFetch } from '../services/api';
 import React, { useState, useEffect } from 'react';
 import { Container, Row, Col, Card, Button, Spinner, Alert } from 'react-bootstrap';
 import { useParams, useNavigate } from 'react-router-dom';
@@ -54,14 +56,14 @@ const WorkSchedule: React.FC = () => {
   const fetchStaff = async () => {
     setLoading(true);
     try {
-      const response = await fetch(`http://localhost:3000/api/v1/staff/${staffId}`);
+      const response = await apiFetch(`/api/v1/staff/${staffId}`);
       if (!response.ok) {
-        throw new Error('Failed to fetch staff info');
+        throw new Error('Chưa tải được thông tin nhân viên.');
       }
       const data = await response.json();
       setStaff(data);
     } catch (error) {
-      setError('Failed to load staff data. Please try again later.');
+      setError('Chưa tải được hồ sơ nhân viên.');
     } finally {
       setLoading(false); // Stop loading once done
     }
@@ -76,11 +78,11 @@ const WorkSchedule: React.FC = () => {
     if (staff) {
       const initialSchedule: ScheduleState = {};
       daysOfWeek.forEach((day) => {
-        initialSchedule[day] = timeSlots.map((time) => {
-          // If no slot exists for the time, set it as unavailable (available: false)
-          const existingSlot = staff?.schedule && staff?.schedule[day]?.find((slot: any) => slot.time === time);
-          return existingSlot || { time, available: false };
-        });
+        const stored: ITimeSlot[] = Array.isArray(staff.schedule?.[day]) ? staff.schedule[day] : [];
+        initialSchedule[day] = [
+          ...timeSlots.map(time => stored.find(slot => slot.time === time) ?? { time, available: false }),
+          ...stored.filter(slot => !timeSlots.includes(slot.time))
+        ];
       });
       setSchedule(initialSchedule);
     }
@@ -102,26 +104,25 @@ const WorkSchedule: React.FC = () => {
   // Save the full schedule to an API
   const saveSchedule = async () => {
     setSaving(true); // Start saving
-    const apiEndpoint = `http://localhost:3000/api/v1/staff/${staffId}`;
+    const apiEndpoint = `/api/v1/staff/${staffId}/schedule`;
 
     try {
-      const response = await fetch(apiEndpoint, {
+      const response = await apiFetch(apiEndpoint, {
         method: 'PUT',
         headers: {
           'Content-Type': 'application/json'
         },
         body: JSON.stringify({
-          ...staff,
-          schedule
+          schedule: { ...staff.schedule, ...schedule }
         }) // Send the entire schedule
       });
 
       if (!response.ok) {
-        throw new Error('Failed to save schedule');
+        throw new Error('Chưa lưu được lịch làm việc.');
       }
 
       // Show success toast notification
-      toast.success('Schedule saved successfully!', {
+      toast.success('Đã lưu lịch làm việc.', {
         position: 'top-right',
         autoClose: 3000,
         hideProgressBar: false,
@@ -136,7 +137,7 @@ const WorkSchedule: React.FC = () => {
       }, 3000);
       
     } catch (error) {
-      setError('Failed to save schedule. Please try again.');
+      setError('Chưa lưu được lịch. Vui lòng thử lại.');
     } finally {
       setSaving(false); // Stop saving
     }
@@ -147,7 +148,7 @@ const WorkSchedule: React.FC = () => {
     return (
       <Container className="text-center my-5">
         <Spinner animation="border" role="status">
-          <span className="sr-only">Loading...</span>
+          <span className="sr-only">Đang tải…</span>
         </Spinner>
       </Container>
     );
@@ -166,9 +167,9 @@ const WorkSchedule: React.FC = () => {
     <Container fluid>
       <ToastContainer /> {/* Toast container to display notifications */}
       <div className="d-flex justify-content-between align-items-center mb-4">
-        <h2 className="elegant-title">Weekly Schedule for {staff?.name}</h2>
-        <Button onClick={saveSchedule} variant="primary" className="shadow-lg">
-          {saving ? 'Saving...' : 'Save Schedule'}
+        <h2 className="elegant-title">Lịch làm việc của {staff?.name}</h2>
+        <Button disabled={saving} onClick={saveSchedule} variant="primary" className="shadow-lg">
+          {saving ? 'Đang lưu…' : 'Lưu lịch'}
         </Button>
       </div>
 
@@ -178,10 +179,8 @@ const WorkSchedule: React.FC = () => {
           <Col xs={12} md={6} lg={4} key={day} className="mb-4">
             <Card className="shadow day-card">
               <Card.Body>
-                <Card.Title className="text-center day-title">{day}</Card.Title>
-                {timeSlots.map((time) => {
-                  const isAvailable =
-                    schedule[day]?.find((slot) => slot.time === time)?.available ?? false;
+                <Card.Title className="text-center day-title">{displayLabel(day)}</Card.Title>
+                {schedule[day].map(({ time, available: isAvailable }) => {
 
                   return (
                     <div
@@ -190,7 +189,7 @@ const WorkSchedule: React.FC = () => {
                       onClick={() => toggleAvailability(day, time)} // Toggle on click
                     >
                       <div className="time-slot text-center">
-                        {time}
+                        {displayTime(time)}
                       </div>
                     </div>
                   );

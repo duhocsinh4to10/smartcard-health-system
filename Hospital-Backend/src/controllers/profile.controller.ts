@@ -25,7 +25,7 @@ class ProfileController {
     try {
       const updatedProfile = await this.profileService.update(req.params.id, req.body);
       if (!updatedProfile) {
-        res.status(404).json({ message: "Profile not found" });
+        res.status(404).json({ message: "Không tìm thấy hồ sơ." });
       } else {
         res.status(200).json(updatedProfile);
       }
@@ -39,7 +39,7 @@ class ProfileController {
     try {
       const profile = await this.profileService.findById(req.params.id);
       if (!profile) {
-        res.status(404).json({ message: 'Profile not found' });
+        res.status(404).json({ message: 'Không tìm thấy hồ sơ.' });
       } else {
         res.status(200).json(profile);
       }

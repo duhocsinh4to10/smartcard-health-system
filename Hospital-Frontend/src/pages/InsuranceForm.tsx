@@ -36,15 +36,15 @@ const InsuranceForm: React.FC<InsuranceFormProps> = ({ insurance, onSuccess }) =
     const errors: { [key: string]: string } = {};
     const { insuranceId, policyNumber, provider, coverageAmount, premium, startDate, endDate } = formData;
 
-    if (!insuranceId) errors.insuranceId = 'Insurance ID is required.';
-    if (!policyNumber) errors.policyNumber = 'Policy Number is required.';
-    if (!provider) errors.provider = 'Provider is required.';
-    if (coverageAmount <= 0) errors.coverageAmount = 'Coverage Amount must be greater than 0.';
-    if (premium <= 0) errors.premium = 'Premium must be greater than 0.';
-    if (!startDate) errors.startDate = 'Start Date is required.';
-    if (!endDate) errors.endDate = 'End Date is required.';
+    if (!insuranceId) errors.insuranceId = 'Vui lòng nhập mã bảo hiểm.';
+    if (!policyNumber) errors.policyNumber = 'Vui lòng nhập số hợp đồng.';
+    if (!provider) errors.provider = 'Vui lòng nhập đơn vị bảo hiểm.';
+    if (coverageAmount <= 0) errors.coverageAmount = 'Mức bảo hiểm phải lớn hơn 0.';
+    if (premium <= 0) errors.premium = 'Phí bảo hiểm phải lớn hơn 0.';
+    if (!startDate) errors.startDate = 'Vui lòng chọn ngày bắt đầu.';
+    if (!endDate) errors.endDate = 'Vui lòng chọn ngày kết thúc.';
     if (new Date(startDate) >= new Date(endDate)) {
-      errors.endDate = 'End Date must be after Start Date.';
+      errors.endDate = 'Ngày kết thúc phải sau ngày bắt đầu.';
     }
 
     setValidationErrors(errors);
@@ -63,26 +63,27 @@ const InsuranceForm: React.FC<InsuranceFormProps> = ({ insurance, onSuccess }) =
     e.preventDefault();
     if (validateForm()) {
       try {
-        if (insurance?._id) {
-          await InsuranceService.update(insurance._id, formData);
+        if (insurance?.id) {
+          await InsuranceService.update(insurance.id, formData);
         } else {
           await InsuranceService.create(formData);
         }
         onSuccess(); // Call the success callback after form submission
       } catch (error) {
-        console.error('Failed to submit form:', error);
+        setValidationErrors({ submit: 'Không thể lưu hợp đồng. Vui lòng thử lại.' });
       }
     }
   };
 
   return (
     <Container className="insurance-form-container">
-      <h2 className="text-center">{insurance ? 'Update Insurance' : 'Create Insurance'}</h2>
+      {validationErrors.submit && <p role="alert">{validationErrors.submit}</p>}
+      <h2 className="text-center">{insurance ? 'Cập nhật bảo hiểm' : 'Thêm bảo hiểm'}</h2>
       <Form onSubmit={handleSubmit}>
         <Row className="mb-3">
           <Col xs={12}>
             <Form.Group>
-              <Form.Label>Insurance ID</Form.Label>
+              <Form.Label>Mã bảo hiểm</Form.Label>
               <Form.Control
                 type="text"
                 name="insuranceId"
@@ -101,7 +102,7 @@ const InsuranceForm: React.FC<InsuranceFormProps> = ({ insurance, onSuccess }) =
         <Row className="mb-3">
           <Col xs={12}>
             <Form.Group>
-              <Form.Label>Policy Number</Form.Label>
+              <Form.Label>Số hợp đồng</Form.Label>
               <Form.Control
                 type="text"
                 name="policyNumber"
@@ -120,7 +121,7 @@ const InsuranceForm: React.FC<InsuranceFormProps> = ({ insurance, onSuccess }) =
         <Row className="mb-3">
           <Col xs={12}>
             <Form.Group>
-              <Form.Label>Provider</Form.Label>
+              <Form.Label>Đơn vị bảo hiểm</Form.Label>
               <Form.Control
                 type="text"
                 name="provider"
@@ -139,7 +140,7 @@ const InsuranceForm: React.FC<InsuranceFormProps> = ({ insurance, onSuccess }) =
         <Row className="mb-3">
           <Col xs={12}>
             <Form.Group>
-              <Form.Label>Coverage Amount</Form.Label>
+              <Form.Label>Mức bảo hiểm</Form.Label>
               <Form.Control
                 type="number"
                 name="coverageAmount"
@@ -158,7 +159,7 @@ const InsuranceForm: React.FC<InsuranceFormProps> = ({ insurance, onSuccess }) =
         <Row className="mb-3">
           <Col xs={12}>
             <Form.Group>
-              <Form.Label>Premium</Form.Label>
+              <Form.Label>Phí bảo hiểm</Form.Label>
               <Form.Control
                 type="number"
                 name="premium"
@@ -177,7 +178,7 @@ const InsuranceForm: React.FC<InsuranceFormProps> = ({ insurance, onSuccess }) =
         <Row className="mb-3">
           <Col xs={12}>
             <Form.Group>
-              <Form.Label>Start Date</Form.Label>
+              <Form.Label>Ngày bắt đầu</Form.Label>
               <Form.Control
                 type="date"
                 name="startDate"
@@ -196,7 +197,7 @@ const InsuranceForm: React.FC<InsuranceFormProps> = ({ insurance, onSuccess }) =
         <Row className="mb-3">
           <Col xs={12}>
             <Form.Group>
-              <Form.Label>End Date</Form.Label>
+              <Form.Label>Ngày kết thúc</Form.Label>
               <Form.Control
                 type="date"
                 name="endDate"
@@ -215,7 +216,7 @@ const InsuranceForm: React.FC<InsuranceFormProps> = ({ insurance, onSuccess }) =
         <Row>
           <Col xs={12}>
             <Button variant="primary" type="submit" className="w-100">
-              {insurance ? 'Update Insurance' : 'Create Insurance'}
+              {insurance ? 'Cập nhật bảo hiểm' : 'Thêm bảo hiểm'}
             </Button>
           </Col>
         </Row>

@@ -5,16 +5,16 @@
     box-shadow: 0px 4px 12px rgba(0, 0, 0, 0.1); /* Soft shadow */
     max-width: 600px; /* Set max width for a card-like layout */
     margin: 50px auto; /* Center the form */
-    border: 8px solid #007bff; /* Border similar to the screenshot */
+    border: 8px solid #08796e; /* Border similar to the screenshot */
     position: relative;
   }
   
-  h2 {
+  .payment-form-container h2 {
     color: #000000; /* Slightly darker heading for better visibility */
     font-weight: bold;
     position: center;
   }
-  p {
+  .payment-form-container p {
     color: #000000;
     font-weight: 600;
   }
@@ -25,7 +25,7 @@
   
   .payment-form-container form {
     padding: 20px;
-    background-color: #dce9ff;
+    background-color: #edf7f3;
   }
   
   .payment-form-container .form-group {
@@ -47,12 +47,12 @@
   }
   
   .payment-form-container .form-control:focus {
-    border-color: #007bff; /* Blue border on focus */
+    border-color: #08796e; /* Blue border on focus */
     box-shadow: none; /* Disable focus shadow */
   }
   
   .payment-form-container button[type="submit"] {
-    background-color: #007bff;
+    background-color: #08796e;
     border: none;
     color: white;
     padding: 15px;
@@ -64,11 +64,11 @@
   }
   
   .payment-form-container button[type="submit"]:hover {
-    background-color: #0056b3; /* Darker blue on hover */
+    background-color: #075c55; /* Darker blue on hover */
   }
   
   .payment-form-container button[type="submit"]:active {
-    background-color: #003f7f; /* Even darker blue on click */
+    background-color: #114c47; /* Even darker blue on click */
   }
   
   .payment-form-container .toast-container {

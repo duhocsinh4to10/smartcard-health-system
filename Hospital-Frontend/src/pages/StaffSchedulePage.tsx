@@ -1,6 +1,9 @@
+import { displayLabel } from '../services/display';
+import { apiFetch } from '../services/api';
 import React, { useState, useEffect } from 'react';
 import { useParams } from 'react-router-dom';
 import { Form, Button, Container, Row, Col, Card } from 'react-bootstrap';
+import { vi } from 'date-fns/locale/vi';
 import DatePicker from 'react-datepicker';
 import 'react-datepicker/dist/react-datepicker.css';
 
@@ -37,13 +40,13 @@ const StaffSchedulePage: React.FC = () => {
 
   const fetchSchedule = async () => {
     try {
-      const response = await fetch(`http://localhost:3000/api/v1/staff/${staffId}/schedule`);
-      if (!response.ok) throw new Error('Failed to fetch schedule');
+      const response = await apiFetch(`/api/v1/staff/${staffId}/schedule`);
+      if (!response.ok) throw new Error('Chưa tải được lịch làm việc.');
       const data: Schedule = await response.json();
 
-      setRecurringSchedule(data.recurring);
+      setRecurringSchedule(data?.recurring ?? []);
       setCustomSchedule(
-        data.custom.map((custom: any) => ({
+        (data?.custom ?? []).map((custom: any) => ({
           ...custom,
           date: new Date(custom.date), // Ensure date is a Date object
         }))
@@ -78,16 +81,15 @@ const StaffSchedulePage: React.FC = () => {
   const handleSubmit = async (e: React.FormEvent) => {
     e.preventDefault();
     try {
-      const response = await fetch(`http://localhost:3000/api/v1/staff/${staffId}/schedule`, {
+      const response = await apiFetch(`/api/v1/staff/${staffId}/schedule`, {
         method: 'PUT',
         headers: { 'Content-Type': 'application/json' },
         body: JSON.stringify({
-          recurring: recurringSchedule,
-          custom: customSchedule,
+          schedule: { recurring: recurringSchedule, custom: customSchedule },
         }),
       });
-      if (!response.ok) throw new Error('Failed to update schedule');
-      alert('Schedule updated successfully');
+      if (!response.ok) throw new Error('Chưa cập nhật được lịch làm việc.');
+      alert('Đã cập nhật lịch làm việc.');
     } catch (error) {
       console.error('Error updating schedule:', error);
     }
@@ -95,20 +97,20 @@ const StaffSchedulePage: React.FC = () => {
 
   return (
     <Container className="mt-4">
-      <h1 className="text-center mb-4" style={{ color: '#007bff' }}>Staff Schedule</h1>
+      <h1 className="text-center mb-4" style={{ color: '#08796e' }}>Lịch làm việc</h1>
       <Form onSubmit={handleSubmit}>
         <Row>
           <Col md={6} className="mb-4">
             <Card className="shadow-sm">
               <Card.Body>
-                <h4 className="text-primary mb-3">Recurring Schedule</h4>
+                <h4 className="text-primary mb-3">Lịch định kỳ</h4>
                 {recurringSchedule.map((daySchedule, index) => (
                   <div key={index} className="mb-3">
                     <Form.Group controlId={`recurring-day-${index}`}>
-                      <Form.Label>Day: {daySchedule.day}</Form.Label>
+                      <Form.Label>Ngày: {displayLabel(daySchedule.day)}</Form.Label>
                       <Form.Check
                         type="checkbox"
-                        label="Is Free Day"
+                        label="Ngày nghỉ"
                         checked={daySchedule.isFreeDay}
                         onChange={(e) => handleRecurringChange(index, 'isFreeDay', e.target.checked)}
                         className="mb-2"
@@ -116,7 +118,7 @@ const StaffSchedulePage: React.FC = () => {
                     </Form.Group>
 
                     <Form.Group controlId={`recurring-timeSlots-${index}`}>
-                      <Form.Label>Time Slots</Form.Label>
+                      <Form.Label>Khung giờ</Form.Label>
                       <ul>
                         {daySchedule.timeSlots.map((slot, slotIndex) => (
                           <li key={slotIndex}>
@@ -134,16 +136,15 @@ const StaffSchedulePage: React.FC = () => {
           <Col md={6} className="mb-4">
             <Card className="shadow-sm">
               <Card.Body>
-                <h4 className="text-primary mb-3">Custom Schedule</h4>
+                <h4 className="text-primary mb-3">Lịch theo ngày</h4>
                 {customSchedule.map((daySchedule, index) => (
                   <div key={daySchedule.date?.toString() || index} className="mb-3">
                     <Form.Group controlId={`custom-day-${index}`}>
-                      <Form.Label>Date</Form.Label>
-                      <DatePicker
+                      <Form.Label>Ngày</Form.Label>
+                      <DatePicker locale={vi} dateFormat="dd/MM/yyyy" previousMonthAriaLabel="Tháng trước" nextMonthAriaLabel="Tháng sau" previousMonthButtonLabel="Tháng trước" nextMonthButtonLabel="Tháng sau"
                         selected={daySchedule.date}
                         onChange={(date) => handleDateChange(index, date)}
-                        dateFormat="yyyy-MM-dd"
-                        placeholderText="Select a day"
+                        placeholderText="Chọn ngày"
                         className="form-control"
                       />
                     </Form.Group>
@@ -151,7 +152,7 @@ const StaffSchedulePage: React.FC = () => {
                     <Form.Group controlId={`custom-freeDay-${index}`}>
                       <Form.Check
                         type="checkbox"
-                        label="Is Free Day"
+                        label="Ngày nghỉ"
                         checked={daySchedule.isFreeDay}
                         onChange={(e) => handleCustomChange(index, 'isFreeDay', e.target.checked)}
                         className="mb-2"
@@ -159,7 +160,7 @@ const StaffSchedulePage: React.FC = () => {
                     </Form.Group>
 
                     <Form.Group controlId={`custom-timeSlots-${index}`}>
-                      <Form.Label>Time Slots</Form.Label>
+                      <Form.Label>Khung giờ</Form.Label>
                       <ul>
                         {daySchedule.timeSlots.map((slot, slotIndex) => (
                           <li key={slotIndex}>
@@ -175,8 +176,8 @@ const StaffSchedulePage: React.FC = () => {
           </Col>
         </Row>
 
-        <Button type="submit" className="btn-block btn-lg" style={{ backgroundColor: '#007bff', border: 'none', borderRadius: '8px' }}>
-          Save Schedule
+        <Button type="submit" className="btn-block btn-lg" style={{ backgroundColor: '#08796e', border: 'none', borderRadius: '8px' }}>
+          Lưu lịch
         </Button>
       </Form>
     </Container>

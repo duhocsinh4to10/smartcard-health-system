@@ -1,5 +1,5 @@
 import React from 'react';
-import { Routes, Route } from 'react-router-dom';
+import { Routes, Route, Navigate, Outlet } from 'react-router-dom';
 import RegisterContainer from './components/Auth/RegisterContainer';
 import LoginContainer, { USER_ROLES } from './components/Auth/LoginContainer';
 import Profile from './components/Profile/Profile';
@@ -47,6 +47,8 @@ const App: React.FC = () => {
           <Route path="/" element={<HomePage />} />
           <Route path="/register" element={<RegisterContainer />} />
           <Route path="/login" element={<LoginContainer />} />
+          <Route path="/about" element={<AboutPage />} />
+          <Route element={<ProtectedRoute><Outlet /></ProtectedRoute>}>
           <Route path="/staff-form" element={<StaffManagement />} />
           <Route path="/staff-list" element={<StaffListPage />} />
           <Route path="/staff-update/:id" element={<StaffUpdatePage />} />
@@ -67,22 +69,13 @@ const App: React.FC = () => {
           <Route path="/insurance" element={<InsuranceManagement />} />
           <Route path="/payment-list" element={<PaymentList />} />
           <Route path="/work-schedule/:staffId" element={<WorkSchedule />} />
-          <Route path="/update-appointment/:id" element={<UpdateAppointmentPage />} />
-          <Route path="/about" element={<AboutPage />} />
-          <Route path="/docotr-appointments" element={<DoctorAppointments />} />
+          <Route path="/docotr-appointments" element={<Navigate replace to="/doctor-appointments" />} />
+          <Route path="/doctor-appointments" element={<DoctorAppointments />} />
           <Route path="/admin-patients" element={<AdminPatientPage />} />
           <Route path="/diagnosis-details/:diagnosisId" element={<DiagnosisDetailsPage />} />
-          {/* Profile route with basic protection */}
-          <Route
-            path="/profile"
-            element={
-              <ProtectedRoute>
-                <Profile />
-              </ProtectedRoute>
-            }
-          />
+          <Route path="/profile" element={<Profile />} />
+          </Route>
 
-          {/* Unauthorized page */}
           <Route path="/unauthorized" element={<Unauthorized />} />
 
           {/* Role-protected routes */}

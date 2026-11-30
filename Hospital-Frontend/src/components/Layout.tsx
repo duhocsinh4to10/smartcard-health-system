@@ -1,62 +1,17 @@
-import React, { ReactNode, useEffect } from 'react';
+import { ReactNode } from 'react';
+import { Link, useLocation } from 'react-router-dom';
 import Navbar from './Navbar';
 import Footer from './Footer';
-import { Container } from 'react-bootstrap'; // Bootstrap's container for responsiveness
 
-// Define the prop types for the Layout component
-interface LayoutProps {
-  navbar?: boolean;
-  children: ReactNode; // ReactNode to type children prop
-}
-
-const Layout: React.FC<LayoutProps> = ({ navbar = true, children }) => {
-  
-  // Inject custom styles directly into the document head
-  useEffect(() => {
-    const style = document.createElement('style');
-    style.innerHTML = `
-      /* Custom styles for Layout component */
-      .main-content {
-        min-height: calc(100vh - 150px); /* Adjust height minus header/footer */
-        display: flex;
-        flex-direction: column;
-        justify-content: center;
-        align-items: center;
-        padding: 20px;
-      }
-
-      /* Media query for mobile devices */
-      @media (max-width: 768px) {
-        .main-content {
-          padding: 15px; /* Reduce padding for mobile screens */
-        }
-      }
-
-      @media (max-width: 576px) {
-        .main-content {
-          padding: 10px; /* Further reduce padding for very small screens */
-        }
-      }
-    `;
-    document.head.appendChild(style);
-    return () => {
-      document.head.removeChild(style);
-    };
-  }, []);
-
-  return (
-    <>
-      {/* Conditionally render the Navbar */}
-      {navbar && <Navbar />}
-
-      {/* Main content area with responsive container */}
-      <Container fluid className="main-content">
-        {children}
-      </Container>
-
-      <Footer />
-    </>
-  );
+const labels: Record<string, string> = {
+  'doctor-list': 'Danh sách bác sĩ', 'book-appointment': 'Đặt lịch khám', appointments: 'Lịch hẹn',
+  'staff-list': 'Nhân viên', 'admin-patients': 'Bệnh nhân', 'patient-list': 'Bệnh nhân', profile: 'Hồ sơ',
+  'payment-list': 'Lịch sử thanh toán', insurance: 'Bảo hiểm', 'patient-diagnoses': 'Lịch sử khám',
+  'doctor-appointments': 'Lịch hẹn', 'diagnosis-details': 'Chi tiết chẩn đoán', 'update-appointment': 'Cập nhật lịch hẹn'
 };
-
-export default Layout;
+export default function Layout({ children }: { children: ReactNode }) {
+  const section = labels[useLocation().pathname.split('/')[1]];
+  return <><Navbar /><main className="container py-4" style={{ minHeight: '65vh' }}>
+    {section && <nav aria-label="Vị trí hiện tại" className="small mb-3"><Link to="/">Trang chủ</Link> / <span aria-current="page">{section}</span></nav>}
+    {children}</main><Footer /></>;
+}

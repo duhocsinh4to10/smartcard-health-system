@@ -1,117 +1,77 @@
-import React, { useState, useEffect, CSSProperties } from "react";
+import { useList } from '../services/useList';
+import { ListStatus } from '../components/ListStatus';
+
+import React, { useState, CSSProperties } from "react";
 import { Table, Button, Form } from "react-bootstrap";
-import jsPDF from "jspdf"; // PDF generation library
-import "jspdf-autotable"; // Import autoTable for generating tables in PDF
 
 interface IPatient {
-  _id: string;
+  id: string;
   name: string;
   email: string;
 }
 
 const AdminPatientPage: React.FC = () => {
-  const [patientList, setPatientList] = useState<IPatient[]>([]);
-  const [filteredPatients, setFilteredPatients] = useState<IPatient[]>([]);
-  const [searchQuery, setSearchQuery] = useState("");
+  const list = useList<IPatient>('/api/v1/staff?role=PATIENT');
+  const [searchQuery, setSearchQuery] = useState('');
+  const filteredPatients = list.rows.filter(person => [person.name, person.email].join(' ').toLowerCase().includes(searchQuery.toLowerCase()));
 
-  useEffect(() => {
-    fetchPatients();
-  }, []);
-
-  useEffect(() => {
-    filterPatients(searchQuery);
-  }, [searchQuery, patientList]);
-
-  const fetchPatients = async () => {
-    try {
-      const response = await fetch(
-        "http://localhost:3000/api/v1/staff?role=PATIENT"
-      );
-      if (!response.ok) {
-        throw new Error("Failed to fetch patients");
-      }
-      const data = await response.json();
-      setPatientList(Array.isArray(data) ? data : []);
-      setFilteredPatients(Array.isArray(data) ? data : []); // Initial filter set
-    } catch (error) {
-      console.error("Error fetching patients:", error);
-    }
-  };
-
-  const handleSearchChange = (e: React.ChangeEvent<HTMLInputElement>) => {
-    setSearchQuery(e.target.value);
-  };
-
-  const filterPatients = (query: string) => {
-    if (!query) {
-      setFilteredPatients(patientList); // If no query, show all patients
-    } else {
-      const filtered = patientList.filter((patient) =>
-        patient.name.toLowerCase().includes(query.toLowerCase())
-      );
-      setFilteredPatients(filtered);
-    }
-  };
-
-  const generatePDF = () => {
-    const doc = new jsPDF();
-    doc.text("Patient List", 10, 10);
-
+  const generatePDF = async () => {
     const rows = filteredPatients.map((patient, index) => [
       index + 1,
       patient.name,
       patient.email,
     ]);
 
-    (doc as any).autoTable({
-      head: [["#", "Name", "Email"]],
-      body: rows,
-    });
-
-    doc.save("patient-list.pdf");
+    try {
+      const { exportDirectory } = await import('../services/directoryPdf');
+      await exportDirectory('Danh sách bệnh nhân', 'danh-sach-benh-nhan.pdf', ['STT', 'Họ tên', 'Email'], rows);
+    } catch {
+      window.alert('Chưa tạo được PDF. Vui lòng thử lại.');
+    }
   };
 
   return (
     <div style={styles.container}>
-      <h1 style={styles.title}>Patient List</h1>
+      <h1 style={styles.title}>Danh sách bệnh nhân</h1>
 
       <Form.Control
         type="text"
-        placeholder="Search by name"
+        placeholder="Tìm theo tên"
         value={searchQuery}
-        onChange={handleSearchChange}
+        onChange={e => setSearchQuery(e.target.value)}
         style={styles.searchInput}
       />
 
       <div className="table-responsive">
-        <Table striped bordered hover style={styles.table}>
+        <ListStatus {...list} rows={filteredPatients} empty="Không tìm thấy bệnh nhân." />
+        {!!filteredPatients.length && <Table className="directory-table" striped bordered hover style={styles.table}>
           <thead style={styles.tableHeader}>
             <tr>
-              <th style={styles.tableCell}>Name</th>
+              <th style={styles.tableCell}>Họ tên</th>
               <th style={styles.tableCell}>Email</th>
             </tr>
           </thead>
           <tbody>
             {filteredPatients.length > 0 ? (
               filteredPatients.map((patient) => (
-                <tr key={patient._id}>
-                  <td style={styles.tableCell}>{patient.name}</td>
-                  <td style={styles.tableCell}>{patient.email}</td>
+                <tr key={patient.id}>
+                  <td data-label="Họ tên" style={styles.tableCell}>{patient.name}</td>
+                  <td data-label="Email" style={styles.tableCell}>{patient.email}</td>
                 </tr>
               ))
             ) : (
               <tr>
                 <td colSpan={2} style={styles.noData}>
-                  No patients found.
+                  Không tìm thấy bệnh nhân.
                 </td>
               </tr>
             )}
           </tbody>
-        </Table>
+        </Table>}
       </div>
 
       <Button variant="primary" onClick={generatePDF} style={styles.pdfButton}>
-        Generate PDF
+        Xuất PDF
       </Button>
     </div>
   );
@@ -146,7 +106,7 @@ const styles: { [key: string]: CSSProperties } = {
   },
   tableHeader: {
     fontSize: "10px",
-    backgroundColor: "#007bff",
+    backgroundColor: "#08796e",
     color: "#ffffff",
     fontWeight: "20px solid",
   },

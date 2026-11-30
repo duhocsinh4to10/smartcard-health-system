@@ -1,0 +1,36 @@
+:root {
+  --ink: #163f3b;
+  --accent: #08796e;
+  --accent-dark: #065e55;
+  --mist: #f0f7f3;
+  --line: #cbded6;
+  --bs-primary: var(--accent);
+  --bs-primary-rgb: 8, 121, 110;
+  --bs-link-color: var(--accent-dark);
+  --bs-link-hover-color: #03483e;
+  --bs-body-font-family: "Segoe UI", system-ui, sans-serif;
+}
+body { color: var(--ink); background: var(--mist); }
+h1, h2, h3 { color: var(--ink); letter-spacing: -.025em; }
+h1 { font-weight: 700; font-size: clamp(1.75rem, 4vw, 2.65rem); }
+.brand-bar { background: white; border-bottom: 1px solid var(--line); }
+.brand-bar .navbar-brand { display: flex; align-items: center; gap: .5rem; color: var(--ink); font-size: 1rem; font-weight: 700; }
+.brand-bar .navbar-brand img { height: 48px; width: 48px; }
+.brand-bar .nav-link { color: #295851; font-weight: 500; }
+.brand-bar .nav-link:hover { color: var(--accent-dark); text-decoration: underline; }
+.btn-primary, .btn-outline-primary {
+  --bs-btn-hover-bg: var(--accent-dark); --bs-btn-hover-border-color: var(--accent-dark);
+  --bs-btn-active-bg: var(--accent-dark); --bs-btn-active-border-color: var(--accent-dark);
+  --bs-btn-border-color: var(--accent); --bs-btn-focus-shadow-rgb: 8, 121, 110;
+}
+.btn-primary { --bs-btn-bg: var(--accent); --bs-btn-disabled-bg: var(--accent); }
+.btn-outline-primary { --bs-btn-color: var(--accent-dark); }
+.form-control:focus, .form-select:focus { border-color: var(--accent); box-shadow: 0 0 0 .2rem #08796e26; }
+.card { --bs-card-border-color: var(--line); --bs-card-border-radius: 1rem; }
+.auth-card { background: white; max-width: 30rem; margin: clamp(1rem, 6vh, 4rem) auto; padding: clamp(1.5rem, 5vw, 3rem); border: 1px solid var(--line); border-radius: 1.25rem; box-shadow: 0 .8rem 2.5rem #133d3410; }
+.auth-card h1 { margin-bottom: 1.5rem; }
+.auth-card .form-label { font-weight: 600; }
+.auth-card .form-control, .auth-card .btn { min-height: 2.8rem; }
+.site-footer { background: var(--ink); color: white; padding: 1.75rem 0; }
+.site-footer a { color: #c6f6df; }
+.site-footer .container { display: flex; align-items: center; flex-wrap: wrap; gap: .75rem 2rem; justify-content: space-between; }

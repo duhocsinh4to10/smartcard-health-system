@@ -1,4 +1,4 @@
-import React, { createContext, useState, ReactNode, useEffect, useContext } from 'react';
+import React, { createContext, useState, ReactNode, useContext } from 'react';
 
 // Define the shape of your context, including setUser
 interface AuthContextType {
@@ -26,43 +26,33 @@ interface AuthContextProviderProps {
 }
 
 export const AuthContextProvider: React.FC<AuthContextProviderProps> = ({ children }) => {
-  const [user, setUser] = useState<{ username: string; email: string; role: string } | null>(null);
-  const [role, setRole] = useState<string | null>(null);
-  const [isAuthenticated, setIsAuthenticated] = useState(false);
+  const [user, setUser] = useState<AuthContextType['user']>(() => {
+    if (!localStorage.getItem('token')) return null;
+    try {
+      return JSON.parse(localStorage.getItem('user') || 'null');
+    } catch {
+      return null;
+    }
+  });
+  const role = user?.role ?? null;
+  const isAuthenticated = !!user;
 
   // Function to handle login
   const login = (user: { username: string; email: string; role: string }, token: string) => {
     setUser(user);
-    setRole(user.role);
+    localStorage.setItem('role', user.role);
     localStorage.setItem('user', JSON.stringify(user));
     localStorage.setItem('token', token); // Store token in localStorage
-    setIsAuthenticated(true);
   };
 
   // Function to handle logout
   const logout = () => {
     setUser(null);
-    setRole(null);
+    localStorage.removeItem('role');
     localStorage.removeItem('user');
     localStorage.removeItem('token'); // Clear token on logout
-    setIsAuthenticated(false);
   };
 
-  // Load user and role from localStorage if available on app load
-  useEffect(() => {
-    const storedUser = localStorage.getItem('user');
-    const token = localStorage.getItem('token'); // Check for token
-    if (storedUser && token) {
-      const parsedUser = JSON.parse(storedUser);
-      setUser(parsedUser);
-      setRole(parsedUser.role);
-      setIsAuthenticated(true);
-    } else {
-      setIsAuthenticated(false);
-      setUser(null);
-      setRole(null);
-    }
-  }, []);
 
   return (
     <AuthContext.Provider value={{ user, login, logout, isAuthenticated, role }}>

@@ -38,7 +38,7 @@ class StaffController {
     try {
       const user = await this.staffService.findById(req.params.id);
       if (!user) {
-        return res.status(404).json({ message: "Staff not found" });
+        return res.status(404).json({ message: "Không tìm thấy nhân viên." });
       }
       res.status(200).json(user);
     } catch (error) {
@@ -50,7 +50,7 @@ class StaffController {
     try {
       const user = await this.staffService.update(req.params.id, req.body);
       if (!user) {
-        return res.status(404).json({ message: "Staff not found" });
+        return res.status(404).json({ message: "Không tìm thấy nhân viên." });
       }
       res.status(200).json(user);
     } catch (error) {
@@ -62,9 +62,9 @@ class StaffController {
     try {
       const user = await this.staffService.delete(req.params.id);
       if (!user) {
-        return res.status(404).json({ message: "Staff not found" });
+        return res.status(404).json({ message: "Không tìm thấy nhân viên." });
       }
-      res.status(200).json({ message: "Staff deleted successfully" });
+      res.status(200).json({ message: "Đã xóa nhân viên." });
     } catch (error) {
       res.status(500).json({ message: (error as Error).message });
     }
@@ -86,7 +86,7 @@ class StaffController {
       const { staffId } = req.params;
       const staff = await this.staffService.findById(staffId);
       if (!staff) {
-        return res.status(404).json({ message: 'Staff not found' });
+        return res.status(404).json({ message: 'Không tìm thấy nhân viên.' });
       }
       res.status(200).json(staff.schedule);
     } catch (error) {

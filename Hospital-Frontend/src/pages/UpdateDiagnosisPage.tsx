@@ -1,3 +1,4 @@
+import { apiFetch } from '../services/api';
 import React, { useState, useEffect } from "react";
 import { Form, Button, Alert, Row, Col } from "react-bootstrap";
 import { useParams, useNavigate } from "react-router-dom";
@@ -43,25 +44,25 @@ const UpdateDiagnosisPage: React.FC = () => {
 
   const fetchDiagnosis = async () => {
     try {
-      const response = await fetch(
-        `http://localhost:3000/api/v1/patient-diagnosis/${id}`
+      const response = await apiFetch(
+        `/api/v1/patient-diagnosis/${id}`
       );
       if (!response.ok) {
-        throw new Error("Failed to fetch diagnosis");
+        throw new Error("Chưa tải được chẩn đoán.");
       }
       const data = await response.json();
       setDiagnosis(data);
     } catch (error) {
       console.error("Error fetching diagnosis:", error);
-      setMessage("Error fetching diagnosis");
+      setMessage("Không tải được chẩn đoán.");
     }
   };
 
   const handleSubmit = async (e: React.FormEvent) => {
     e.preventDefault();
     try {
-      const response = await fetch(
-        `http://localhost:3000/api/v1/patient-diagnosis/${id}`,
+      const response = await apiFetch(
+        `/api/v1/patient-diagnosis/${id}`,
         {
           method: "PUT",
           headers: { "Content-Type": "application/json" },
@@ -70,17 +71,17 @@ const UpdateDiagnosisPage: React.FC = () => {
       );
 
       if (!response.ok) {
-        throw new Error("Failed to update diagnosis");
+        throw new Error("Chưa cập nhật được chẩn đoán.");
       }
 
-      setMessage("Diagnosis updated successfully");
+      setMessage("Đã cập nhật chẩn đoán.");
       setTimeout(
         () => navigate(`/patient-diagnoses/${diagnosis.patientId}`),
         2000
       );
     } catch (error) {
       console.error("Error updating diagnosis:", error);
-      setMessage("Error updating diagnosis");
+      setMessage("Chưa cập nhật được chẩn đoán.");
     }
   };
 
@@ -131,8 +132,8 @@ const UpdateDiagnosisPage: React.FC = () => {
     padding: "20px",
     borderRadius: "12px",
     boxShadow: "0 6px 12px rgba(0, 0, 0, 0.1)",
-    backgroundColor: "#dce9ff",
-    border: "2px solid #007bff",
+    backgroundColor: "#edf7f3",
+    border: "2px solid #08796e",
   };
 
   const titleStyle: React.CSSProperties = {
@@ -146,9 +147,9 @@ const UpdateDiagnosisPage: React.FC = () => {
   const buttonStyle: React.CSSProperties = {
     marginTop: "20px",
     marginBottom: "10px",
-    backgroundColor: "#007bff",
+    backgroundColor: "#08796e",
     borderRadius: "5px",
-    borderColor: "#007bff",
+    borderColor: "#08796e",
     fontSize: "16px",
     padding: "10px 20px",
     fontWeight: "bold",
@@ -176,7 +177,7 @@ const UpdateDiagnosisPage: React.FC = () => {
     marginBottom: "15px",
     backgroundColor: "#e9ecef",
     borderRadius: "10px",
-    border: "2px solid #007bff",
+    border: "2px solid #08796e",
   };
 
   const inputStyle: React.CSSProperties = {
@@ -187,21 +188,21 @@ const UpdateDiagnosisPage: React.FC = () => {
   };
 
   const inputFocusStyle: React.CSSProperties = {
-    border: "2px solid #007bff",
+    border: "2px solid #08796e",
     outline: "none",
   };
 
   return (
     <div style={containerStyle}>
-      <h1 style={titleStyle}>Update Prescription Form</h1>
+      <h1 style={titleStyle}>Chỉnh sửa đơn thuốc</h1>
       {message && (
-        <Alert variant={message.includes("success") ? "success" : "danger"}>
+        <Alert variant={message.startsWith("Đã") ? "success" : "danger"}>
           {message}
         </Alert>
       )}
       <Form onSubmit={handleSubmit}>
         <Form.Group controlId="prescriptionId" style={formGroupStyle}>
-          <Form.Label style={labelStyle}>Prescription ID</Form.Label>
+          <Form.Label style={labelStyle}>Mã đơn thuốc</Form.Label>
           <Form.Control
             type="text"
             name="prescriptionId"
@@ -217,7 +218,7 @@ const UpdateDiagnosisPage: React.FC = () => {
         </Form.Group>
 
         <Form.Group controlId="prescriptionDate" style={formGroupStyle}>
-          <Form.Label style={labelStyle}>Prescription Date</Form.Label>
+          <Form.Label style={labelStyle}>Ngày kê đơn</Form.Label>
           <Form.Control
             type="date"
             name="prescriptionDate"
@@ -233,7 +234,7 @@ const UpdateDiagnosisPage: React.FC = () => {
         </Form.Group>
 
         <Form.Group controlId="symptoms" style={formGroupStyle}>
-          <Form.Label style={labelStyle}>Symptoms</Form.Label>
+          <Form.Label style={labelStyle}>Triệu chứng</Form.Label>
           <Form.Control
             as="textarea"
             rows={3}
@@ -248,7 +249,7 @@ const UpdateDiagnosisPage: React.FC = () => {
         </Form.Group>
 
         <Form.Group controlId="diagnosis" style={formGroupStyle}>
-          <Form.Label style={labelStyle}>Diagnosis</Form.Label>
+          <Form.Label style={labelStyle}>Chẩn đoán</Form.Label>
           <Form.Control
             type="text"
             name="diagnosis"
@@ -263,9 +264,9 @@ const UpdateDiagnosisPage: React.FC = () => {
 
         {diagnosis.drugs.map((drug, index) => (
           <div key={index} style={drugContainerStyle}>
-            <h5>Drug {index + 1}</h5>
+            <h5>Thuốc {index + 1}</h5>
             <Form.Group controlId={`drugName-${index}`} style={formGroupStyle}>
-              <Form.Label style={labelStyle}>Drug Name</Form.Label>
+              <Form.Label style={labelStyle}>Tên thuốc</Form.Label>
               <Form.Control
                 type="text"
                 name="drugName"
@@ -283,7 +284,7 @@ const UpdateDiagnosisPage: React.FC = () => {
             </Form.Group>
 
             <Form.Group controlId={`dosage-${index}`} style={formGroupStyle}>
-              <Form.Label style={labelStyle}>Dosage</Form.Label>
+              <Form.Label style={labelStyle}>Liều dùng</Form.Label>
               <Form.Control
                 type="text"
                 name="dosage"
@@ -301,7 +302,7 @@ const UpdateDiagnosisPage: React.FC = () => {
             </Form.Group>
 
             <Form.Group controlId={`frequency-${index}`} style={formGroupStyle}>
-              <Form.Label style={labelStyle}>Frequency</Form.Label>
+              <Form.Label style={labelStyle}>Số lần dùng</Form.Label>
               <Form.Control
                 type="text"
                 name="frequency"
@@ -322,7 +323,7 @@ const UpdateDiagnosisPage: React.FC = () => {
               onClick={() => handleRemoveDrug(index)}
               style={{ marginBottom: "10px", borderRadius: "5px" }}
             >
-              Remove Drug
+              Bỏ thuốc
             </Button>
           </div>
         ))}
@@ -331,11 +332,11 @@ const UpdateDiagnosisPage: React.FC = () => {
           onClick={handleAddDrug}
           style={{ marginBottom: "20px", borderRadius: "5px" }}
         >
-          Add Drug
+          Thêm thuốc
         </Button>
 
         <Form.Group controlId="duration" style={formGroupStyle}>
-          <Form.Label style={labelStyle}>Duration</Form.Label>
+          <Form.Label style={labelStyle}>Thời gian điều trị</Form.Label>
           <Form.Control
             type="text"
             name="duration"
@@ -349,7 +350,7 @@ const UpdateDiagnosisPage: React.FC = () => {
         </Form.Group>
 
         <Form.Group controlId="additionalNotes" style={formGroupStyle}>
-          <Form.Label style={labelStyle}>Additional Notes</Form.Label>
+          <Form.Label style={labelStyle}>Ghi chú</Form.Label>
           <Form.Control
             as="textarea"
             rows={3}
@@ -365,7 +366,7 @@ const UpdateDiagnosisPage: React.FC = () => {
         <Row>
           <Col>
             <Button variant="primary" type="submit" style={buttonStyle}>
-              Update Diagnosis
+              Lưu chẩn đoán
             </Button>
           </Col>
           <Col>
@@ -374,7 +375,7 @@ const UpdateDiagnosisPage: React.FC = () => {
               onClick={handleCancel}
               style={cancelButtonStyle}
             >
-              Cancel
+              Hủy
             </Button>
           </Col>
         </Row>

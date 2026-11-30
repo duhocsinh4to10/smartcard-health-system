@@ -24,7 +24,7 @@ class StaffDetailsController {
     try {
       const staffDetails = await this.staffDetailsService.findByStaffId(req.params.staffId);
       if (!staffDetails) {
-        res.status(404).json({ message: "Details not found for this staff" });
+        res.status(404).json({ message: "Nhân viên chưa có thông tin bổ sung." });
       } else {
         res.status(200).json(staffDetails);
       }
@@ -38,7 +38,7 @@ class StaffDetailsController {
     try {
       const updatedDetails = await this.staffDetailsService.updateByStaffId(req.params.staffId, req.body);
       if (!updatedDetails) {
-        res.status(404).json({ message: "Details not found for this staff" });
+        res.status(404).json({ message: "Nhân viên chưa có thông tin bổ sung." });
       } else {
         res.status(200).json(updatedDetails);
       }
@@ -52,9 +52,9 @@ class StaffDetailsController {
     try {
       const deletedDetails = await this.staffDetailsService.deleteByStaffId(req.params.staffId);
       if (!deletedDetails) {
-        res.status(404).json({ message: "Details not found for this staff" });
+        res.status(404).json({ message: "Nhân viên chưa có thông tin bổ sung." });
       } else {
-        res.status(200).json({ message: "Details deleted successfully" });
+        res.status(200).json({ message: "Đã xóa thông tin bổ sung." });
       }
     } catch (error) {
       const err = error as Error;

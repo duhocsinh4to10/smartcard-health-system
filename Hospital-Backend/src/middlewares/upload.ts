@@ -19,7 +19,7 @@ const fileFilter = (req: Request, file: Express.Multer.File, cb: FileFilterCallb
   if (file.mimetype === 'application/pdf') {
     cb(null, true); // Accept the file
   } else {
-    cb(new Error('Invalid file type. Only PDFs are allowed.'));
+    cb(new Error('Vui lòng chọn tệp PDF.'));
   }
 };
 

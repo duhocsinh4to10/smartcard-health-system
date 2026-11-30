@@ -23,24 +23,24 @@ const Profile: React.FC = () => {
   };
 
   if (!isAuthenticated) {
-    return <div>You must be logged in to view this page.</div>;
+    return <div>Vui lòng đăng nhập để xem hồ sơ.</div>;
   }
 
   return (
     <div>
-      <h2>Profile Page</h2>
-      <p>Username: {user?.username}</p>
+      <h2>Hồ sơ cá nhân</h2>
+      <p>Tên người dùng: {user?.username}</p>
       <p>Email: {user?.email}</p>
       
       {/* Display QR Code */}
       {qrCodeData && (
         <div>
-          <h3>Your Medical Records QR Code:</h3>
-          <img src={qrCodeData} alt="QR Code" />
+          <h3>Mã QR địa chỉ email:</h3>
+          <img src={qrCodeData} alt="Mã QR" />
         </div>
       )}
 
-      <button onClick={handleLogout}>Logout</button>
+      <button onClick={handleLogout}>Đăng xuất</button>
     </div>
   );
 };

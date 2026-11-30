@@ -5,27 +5,27 @@
     padding: 20px;
   }
   
-  h2 {
+  .choose-payment-container h2 {
     font-size: 1.8rem;
-    color: #184068;
+    color: #174d49;
   }
   
   .custom-btn {
-    background-color: #2963f9; /* Dark Blue for both buttons */
-    border-color: #2963f9; /* Match border color */
+    background-color: #08796e; /* Dark Blue for both buttons */
+    border-color: #08796e; /* Match border color */
     color: white; /* White text */
     font-size: 1.2rem;
     border-radius: 5px;
   }
   
   .custom-btn:hover {
-    background-color: #002244; /* Darker blue on hover */
-    border-color: #002244;
+    background-color: #093e3b; /* Darker blue on hover */
+    border-color: #093e3b;
     color: #f8f9fa;
   }
   
   @media (max-width: 576px) {
-    h2 {
+    .choose-payment-container h2 {
       font-size: 1.5rem;
     }
   

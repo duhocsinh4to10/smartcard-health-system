@@ -43,7 +43,7 @@ class AppointmentController {
     try {
       const appointment = await this.appointmentService.findById(req.params.id);
       if (!appointment) {
-        res.status(404).json({ message: 'Appointment not found' });
+        res.status(404).json({ message: 'Không tìm thấy lịch hẹn.' });
       } else {
         res.status(200).json(appointment);
       }
@@ -57,7 +57,7 @@ class AppointmentController {
     try {
       const updatedAppointment = await this.appointmentService.update(req.params.id, req.body);
       if (!updatedAppointment) {
-        res.status(404).json({ message: "Appointment not found" });
+        res.status(404).json({ message: "Không tìm thấy lịch hẹn." });
       } else {
         res.status(200).json(updatedAppointment);
       }
@@ -71,9 +71,9 @@ class AppointmentController {
     try {
       const appointment = await this.appointmentService.delete(req.params.id);
       if (!appointment) {
-        res.status(404).json({ message: 'Appointment not found' });
+        res.status(404).json({ message: 'Không tìm thấy lịch hẹn.' });
       } else {
-        res.status(200).json({ message: 'Appointment deleted successfully' });
+        res.status(200).json({ message: 'Đã hủy lịch hẹn.' });
       }
     } catch (error) {
       const err = error as Error;

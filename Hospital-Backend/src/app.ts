@@ -10,7 +10,7 @@ import staffRoute from './routes/staff.route';
 import staffDetailsRoutes from './routes/staffDetails.routes';
 import appointmentRoutes from './routes/appointment.routes';
 import bankDepositRoutes from './routes/bankDeposit.routes';
-import paymentRoutes from './routes/payment.routes';
+import { authenticate, allow } from './middlewares/access';
 import scheduleRoutes from './routes/schedule.route';
 import PatientDiagnosisRoute from './routes/PatientDiagnosisRoute';
 import paymentRoute from './routes/payment.routes';
@@ -41,7 +41,12 @@ class App {
   }
 
   private initMiddlewares() {
-    this.app.use(cors());
+    if (process.env.TRUST_PROXY) this.app.set('trust proxy', process.env.TRUST_PROXY);
+    this.app.use((req, res, next) => {
+      if (process.env.NODE_ENV === 'production' && !req.secure) { res.status(400).json({ message: 'Yêu cầu kết nối HTTPS.' }); return; }
+      next();
+    });
+    this.app.use(cors({ origin: process.env.FRONTEND_ORIGIN || 'http://localhost:5173' }));
     this.app.use(helmet());
     this.app.use(express.json());
     this.app.use(express.urlencoded({ extended: true }));
@@ -53,17 +58,19 @@ class App {
       res.status(200).json({ status: 'ok' });
     });
 
-    this.app.use('/api/v1/staff', staffRoute);
+
     this.app.use('/api/v1/auth', AuthRoutes);
-    this.app.use('/api/v1/staff-details', staffDetailsRoutes);
+    this.app.use('/api', authenticate);
+    this.app.use('/api/v1/staff', staffRoute);
+    this.app.use('/api/v1/staff-details', (req, res, next) => req.method === 'GET' ? next() : allow('ADMIN')(req, res, next), staffDetailsRoutes);
     this.app.use('/api/v1/appointments', appointmentRoutes);
     this.app.use('/api/v1/submit-bank-deposit', bankDepositRoutes);
-    this.app.use('/api/v1/create-payment-intent', paymentRoutes);
-    this.app.use('/api/v1/staff/:staffId/schedule', scheduleRoutes);
-    this.app.use("/api/v1/patient-diagnosis", PatientDiagnosisRoute);
+
+    this.app.use('/api/v1/staff/:staffId/schedule', allow('ADMIN'), scheduleRoutes);
+    this.app.use('/api/v1/patient-diagnosis', PatientDiagnosisRoute);
     this.app.use('/api/v1/payment', paymentRoute);
     this.app.use('/api/insurance', insuranceRoute);
-    this.app.use("/api/v1/profile", profileRoutes);
+    this.app.use("/api/v1/profile", allow('ADMIN'), profileRoutes);
   }
 
   private initErrorHandling() {

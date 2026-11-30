@@ -1,14 +1,15 @@
 import React from 'react';
 import { useNavigate } from 'react-router-dom';
-import AuthService from '../services/AuthService';
+import { useAuth } from '../context/AuthContext';
 
 const HomePage: React.FC = () => {
+  const { isAuthenticated, logout } = useAuth();
   const navigate = useNavigate();
   
 
   const handleLogout = () => {
    
-    AuthService.logout();
+    logout();
     navigate('/login'); // Redirect to login page after logout
   };
  
@@ -20,19 +21,19 @@ const HomePage: React.FC = () => {
   return (
     
     <div>
-      <h1>Welcome to the HomePage</h1>
-      <p>This is the homepage of the application.</p>
-      {AuthService.isAuthenticated() ? (
+      <h1>Hệ thống Y tế Thẻ Thông Minh</h1>
+      <p>Quản lý hồ sơ, lịch khám và dịch vụ y tế trên một nền tảng.</p>
+      {isAuthenticated ? (
         <>
-          <p>You are logged in!</p>
-          <button onClick={handleLogout}>Logout</button>
+          <p>Bạn đã đăng nhập.</p>
+          <button onClick={handleLogout}>Đăng xuất</button>
           
-          <button onClick={handleProfile}>Profile</button>
+          <button onClick={handleProfile}>Hồ sơ cá nhân</button>
         </>
       ) : (
         <>
-          <p>Please log in to access your profile and other features.</p>
-          <button onClick={() => navigate('/login')}>Login</button>
+          <p>Vui lòng đăng nhập để truy cập hồ sơ và các tính năng khác.</p>
+          <button onClick={() => navigate('/login')}>Đăng nhập</button>
         </>
       )}
     </div>

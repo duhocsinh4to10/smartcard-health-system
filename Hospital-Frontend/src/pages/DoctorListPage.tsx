@@ -1,97 +1,18 @@
-import React, { useState, useEffect } from 'react';
-import { Button, Card, Container } from 'react-bootstrap';
-import { useNavigate } from 'react-router-dom';
-
-interface IDoctor {
-  _id: string;
-  name: string;
-  role: string;
-  email: string;
-  contactInformation: string;
-  department: string;
-  workExperience: string;
-  about: string;
-  degree: string;
-  specialization: string;
+import { displayLabel } from '../services/display';
+import { useState } from 'react';
+import { Link } from 'react-router-dom';
+import { ListStatus } from '../components/ListStatus';
+import { useList } from '../services/useList';
+interface Doctor { id: string; name: string; department: string | null; details?: { specialization: string; about: string; degree: string; workExperience: string } | null }
+export default function DoctorListPage() {
+  const doctors = useList<Doctor>('/api/v1/staff?role=DOCTOR');
+  const [query, setQuery] = useState('');
+  const rows = doctors.rows.filter(d => [d.name, displayLabel(d.department), displayLabel(d.details?.specialization)].join(' ').toLowerCase().includes(query.trim().toLowerCase()));
+  return <section className="container py-4"><h1>Danh sách bác sĩ</h1>
+    <label className="w-100 mb-3">Tìm theo tên hoặc chuyên khoa<input className="form-control" value={query} onChange={e => setQuery(e.target.value)} /></label>
+    <ListStatus {...doctors} rows={rows} empty="Không tìm thấy bác sĩ." />
+    <div className="row g-3">{rows.map(d => <div className="col-12 col-md-6" key={d.id}><article className="card p-3 h-100">
+      <h2 className="h5">{d.name}</h2><p>{displayLabel(d.details?.specialization || d.department)}</p><p>{d.details?.about}</p>
+      <Link className="btn btn-primary mt-auto" to={'/book-appointment/' + d.id}>Đặt lịch khám</Link>
+    </article></div>)}</div></section>;
 }
-
-const DoctorListPage: React.FC = () => {
-  const [doctorList, setDoctorList] = useState<IDoctor[]>([]);
-  const navigate = useNavigate();
-
-  useEffect(() => {
-    fetchDoctorsWithDetails();
-  }, []);
-
-  const fetchDoctorsWithDetails = async () => {
-    try {
-      // Fetch the list of doctors from the staff API
-      const response = await fetch('http://localhost:3000/api/v1/staff?role=DOCTOR');
-      if (!response.ok) {
-        throw new Error('Failed to fetch doctors');
-      }
-     
-      const doctors = await response.json();
-      const doctorsWithDetails = await Promise.all(
-        doctors.map(async (doctor: IDoctor) => {
-          const details = await fetchDoctorDetails(doctor._id);
-          return { ...doctor, ...details };
-        })
-      );
-      setDoctorList(doctorsWithDetails);
-    } catch (error) {
-      console.error('Error fetching doctors:', error);
-    }
-  };
-
-  const fetchDoctorDetails = async (doctorId: string) => {
-    try {
-      const response = await fetch(`http://localhost:3000/api/v1/staff-details/${doctorId}`);
-      if (!response.ok) throw new Error('Failed to fetch doctor details');
-
-      const details = await response.json();
-      return {
-        workExperience: details.workExperience || '',
-        about: details.about || '',
-        degree: details.degree || '',
-        specialization: details.specialization || '',
-      };
-    } catch (error) {
-      console.error('Error fetching doctor details:', error);
-      return null;
-    }
-  };
-
-  const handleBookAppointment = (doctorId: string) => {
-    navigate(`/book-appointment/${doctorId}`);
-  };
-
-  return (
-    <Container fluid>
-      <h1>Doctors</h1>
-      {doctorList.length > 0 ? (
-        doctorList.map((doctor) => (
-          <Card key={doctor._id} className="mb-3">
-            <Card.Body>
-              <Card.Title>{doctor.name}</Card.Title>
-              <Card.Text><strong>Email:</strong> {doctor.email}</Card.Text>
-              <Card.Text><strong>Contact Information:</strong> {doctor.contactInformation}</Card.Text>
-              <Card.Text><strong>Department:</strong> {doctor.department}</Card.Text>
-              <Card.Text><strong>Work Experience:</strong> {doctor.workExperience}</Card.Text>
-              <Card.Text><strong>Degree:</strong> {doctor.degree}</Card.Text>
-              <Card.Text><strong>Specialization:</strong> {doctor.specialization}</Card.Text>
-              <Card.Text><strong>About:</strong> {doctor.about}</Card.Text>
-              <Button variant="primary" onClick={() => handleBookAppointment(doctor._id)}>
-                Book Appointment
-              </Button>
-            </Card.Body>
-          </Card>
-        ))
-      ) : (
-        <p>No doctors found.</p>
-      )}
-    </Container>
-  );
-};
-
-export default DoctorListPage;

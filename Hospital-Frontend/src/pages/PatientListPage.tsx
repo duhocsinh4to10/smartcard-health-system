@@ -1,36 +1,21 @@
-import React, { useState, useEffect, CSSProperties } from "react";
+import { useList } from '../services/useList';
+import { ListStatus } from '../components/ListStatus';
+
+import React, { useState, CSSProperties } from "react";
 import { Table, Button, Container} from "react-bootstrap";
 import { useNavigate } from "react-router-dom";
 
 interface IPatient {
-  _id: string;
+  id: string;
   name: string;
   email: string;
 }
 
 const PatientListPage: React.FC = () => {
-  const [patientList, setPatientList] = useState<IPatient[]>([]);
+  const list = useList<IPatient>('/api/v1/staff?role=PATIENT');
+  const [query, setQuery] = useState('');
+  const patientList = list.rows.filter(p => [p.name, p.email].join(' ').toLowerCase().includes(query.trim().toLowerCase()));
   const navigate = useNavigate();
-
-  useEffect(() => {
-    fetchPatients();
-  }, []);
-
-  const fetchPatients = async () => {
-    try {
-      const response = await fetch(
-        "http://localhost:3000/api/v1/staff?role=PATIENT"
-      );
-      if (!response.ok) {
-        throw new Error("Failed to fetch patients");
-      }
-      const data = await response.json();
-      setPatientList(Array.isArray(data) ? data : []);
-    } catch (error) {
-      console.error("Error fetching patients:", error);
-    }
-  };
-
   const handleAddDiagnosis = (id: string) => {
     navigate(`/patient-diagnosis/${id}`);
   };
@@ -41,26 +26,28 @@ const PatientListPage: React.FC = () => {
 
   return (
     <Container style={styles.container}>
-      <h1 style={styles.title}>Patient List</h1>
+      <h1 style={styles.title}>Danh sách bệnh nhân</h1>
 
-      <Table striped bordered hover responsive="sm" style={styles.table}>
+      <label>Tìm bệnh nhân<input className="form-control" value={query} onChange={e => setQuery(e.target.value)} /></label>
+      <ListStatus {...list} rows={patientList} empty="Không tìm thấy bệnh nhân." />
+      {!!patientList.length && <Table striped bordered hover responsive="sm" style={styles.table}>
         <thead style={styles.tableHeader}>
           <tr>
-            <th style={styles.tableCell}>Name</th>
+            <th style={styles.tableCell}>Họ tên</th>
             <th style={styles.tableCell}>Email</th>
-            <th style={styles.tableCell}>Actions</th>
+            <th style={styles.tableCell}>Thao tác</th>
           </tr>
         </thead>
         <tbody>
           {patientList.length > 0 ? (
             patientList.map((patient) => (
-              <tr key={patient._id}>
+              <tr key={patient.id}>
                 <td style={styles.tableCell}>{patient.name}</td>
                 <td style={styles.tableCell}>{patient.email}</td>
                 <td style={styles.actionCell}>
-                  <Button
+                  {localStorage.getItem("role") !== "NURSE" && <Button
                     variant="success"
-                    onClick={() => handleAddDiagnosis(patient._id)}
+                    onClick={() => handleAddDiagnosis(patient.id)}
                     style={{ ...styles.actionButton, ...styles.successButton }}
                     onMouseEnter={(e) => {
                       e.currentTarget.style.backgroundColor = "#218838";
@@ -71,11 +58,11 @@ const PatientListPage: React.FC = () => {
                       e.currentTarget.style.borderColor = "#28a745"; // Revert to original
                     }}
                   >
-                    Add Diagnosis
-                  </Button>
+                    Thêm chẩn đoán
+                  </Button>}
                   <Button
                     variant="warning"
-                    onClick={() => handleViewDiagnoses(patient._id)}
+                    onClick={() => handleViewDiagnoses(patient.id)}
                     style={{ ...styles.actionButton, ...styles.warningButton }}
                     onMouseEnter={(e) => {
                       e.currentTarget.style.backgroundColor = "#e0a800";
@@ -86,7 +73,7 @@ const PatientListPage: React.FC = () => {
                       e.currentTarget.style.borderColor = "#ffc107"; // Revert to original
                     }}
                   >
-                    View Diagnoses
+                    Xem lịch sử khám
                   </Button>
                 </td>
               </tr>
@@ -94,12 +81,12 @@ const PatientListPage: React.FC = () => {
           ) : (
             <tr>
               <td colSpan={3} style={styles.noData}>
-                No patients found.
+                Không tìm thấy bệnh nhân.
               </td>
             </tr>
           )}
         </tbody>
-      </Table>
+      </Table>}
     </Container>
   );
 };
@@ -109,10 +96,10 @@ const styles: { [key: string]: CSSProperties } = {
     padding: "30px",
     marginTop: "60px",
     marginBottom: "60px",
-    backgroundColor: "#dce9ff",
+    backgroundColor: "#edf7f3",
     borderRadius: "10px",
     boxShadow: "0 6px 12px rgba(0, 0, 0, 0.1)",
-    border: "4px solid #007bff",
+    border: "4px solid #08796e",
     maxWidth: "1300px",
   },
   title: {
@@ -127,7 +114,7 @@ const styles: { [key: string]: CSSProperties } = {
   },
   tableHeader: {
     fontSize: "10px",
-    backgroundColor: "#007bff",
+    backgroundColor: "#08796e",
     color: "#ffffff",
     fontWeight: "20px solid",
   },

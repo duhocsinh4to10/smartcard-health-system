@@ -18,25 +18,21 @@ class PatientDiagnosisController {
         diagnosisData
       );
       res.status(201).json(diagnosis);
-    } catch (error) {
-      const err = error as Error;
-      res
-        .status(500)
-        .json({ message: "Error creating diagnosis: " + err.message });
+    } catch {
+      res.status(500).json({ message: "Chưa thể xử lý hồ sơ khám bệnh." });
     }
   }
 
   // Find all diagnoses by patient ID
   async findByPatientId(req: Request, res: Response) {
     try {
-      const { patientId } = req.params;
+      const patientId = req.params.patientId === 'me' ? res.locals.actor.id : req.params.patientId;
       const diagnoses = await this.patientDiagnosisService.findByPatientId(
         patientId
       );
       res.status(200).json(diagnoses);
-    } catch (error) {
-      const err = error as Error;
-      res.status(500).json({ message: err.message });
+    } catch {
+      res.status(500).json({ message: "Chưa thể xử lý hồ sơ khám bệnh." });
     }
   }
 
@@ -47,13 +43,12 @@ class PatientDiagnosisController {
         req.params.id
       );
       if (!diagnosis) {
-        res.status(404).json({ message: "Diagnosis not found" });
+        res.status(404).json({ message: "Không tìm thấy chẩn đoán." });
       } else {
         res.status(200).json(diagnosis);
       }
-    } catch (error) {
-      const err = error as Error;
-      res.status(500).json({ message: err.message });
+    } catch {
+      res.status(500).json({ message: "Chưa thể xử lý hồ sơ khám bệnh." });
     }
   }
 
@@ -65,13 +60,12 @@ class PatientDiagnosisController {
         req.body
       );
       if (!diagnosis) {
-        res.status(404).json({ message: "Diagnosis not found" });
+        res.status(404).json({ message: "Không tìm thấy chẩn đoán." });
       } else {
         res.status(200).json(diagnosis);
       }
-    } catch (error) {
-      const err = error as Error;
-      res.status(500).json({ message: err.message });
+    } catch {
+      res.status(500).json({ message: "Chưa thể xử lý hồ sơ khám bệnh." });
     }
   }
 
@@ -82,13 +76,12 @@ class PatientDiagnosisController {
         req.params.id
       );
       if (!diagnosis) {
-        res.status(404).json({ message: "Diagnosis not found" });
+        res.status(404).json({ message: "Không tìm thấy chẩn đoán." });
       } else {
-        res.status(200).json({ message: "Diagnosis deleted successfully" });
+        res.status(200).json({ message: "Đã xóa chẩn đoán." });
       }
-    } catch (error) {
-      const err = error as Error;
-      res.status(500).json({ message: err.message });
+    } catch {
+      res.status(500).json({ message: "Chưa thể xử lý hồ sơ khám bệnh." });
     }
   }
 }

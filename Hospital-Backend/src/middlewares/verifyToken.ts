@@ -11,14 +11,14 @@ export const verifyToken = (req: AuthenticatedRequest, res: Response, next: Next
   
   // Check if Authorization header is present
   if (!authHeader) {
-    res.status(401).json({ message: 'Access denied, no token provided' });
+    res.status(401).json({ message: 'Vui lòng đăng nhập.' });
     return;
   }
 
   // Split the Bearer token and extract the token value
   const token = authHeader.split(' ')[1];
   if (!token) {
-    res.status(401).json({ message: 'Access denied, invalid token format' });
+    res.status(401).json({ message: 'Phiên đăng nhập không hợp lệ.' });
     return;
   }
 
@@ -29,7 +29,7 @@ export const verifyToken = (req: AuthenticatedRequest, res: Response, next: Next
     next();  // Proceed to the next middleware or route handler
   } catch (error) {
     // Handle invalid or expired token
-    res.status(401).json({ message: 'Invalid or expired token' });
+    res.status(401).json({ message: 'Phiên đăng nhập đã hết hạn hoặc không hợp lệ.' });
     return;
   }
 };

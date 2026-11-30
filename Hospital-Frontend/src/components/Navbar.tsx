@@ -1,7 +1,7 @@
 import React from 'react';
 import { useAuth } from '../context/AuthContext';
 import { Link, useNavigate } from 'react-router-dom';
-import { Button, Navbar as ReactBootstrapNavbar, Container, Nav } from 'react-bootstrap';
+import { Navbar as ReactBootstrapNavbar, Container, Nav, NavDropdown } from 'react-bootstrap';
 
 const Navbar: React.FC = () => {
   const { user, logout, isAuthenticated } = useAuth(); // Access context
@@ -32,34 +32,34 @@ const Navbar: React.FC = () => {
     if (user?.role === 'DOCTOR') {
       return (
         <>
-          <Nav.Link as={Link} to="/doctor-dashboard">Doctor Dashboard</Nav.Link>
-          <Nav.Link as={Link} to="/docotr-appointments">My Appointments</Nav.Link>
-          <Nav.Link as={Link} to="/patient-list">Patient Management</Nav.Link>
+          <Nav.Link as={Link} to="/doctor-dashboard">Tổng quan bác sĩ</Nav.Link>
+          <Nav.Link as={Link} to="/doctor-appointments">Lịch hẹn của tôi</Nav.Link>
+          <Nav.Link as={Link} to="/patient-list">Quản lý bệnh nhân</Nav.Link>
         </>
       );
     } else if (user?.role === 'ADMIN') {
       return (
         <>
-          <Nav.Link as={Link} to="/admin-dashboard">Admin Dashboard</Nav.Link>
-          <Nav.Link as={Link} to="/staff-list">Staff Management</Nav.Link>
-          <Nav.Link as={Link} to="/admin-patients">Patient List</Nav.Link>
+          <Nav.Link as={Link} to="/admin-dashboard">Tổng quan quản trị</Nav.Link>
+          <Nav.Link as={Link} to="/staff-list">Quản lý nhân viên</Nav.Link>
+          <Nav.Link as={Link} to="/admin-patients">Danh sách bệnh nhân</Nav.Link>
         </>
       );
     } else if (user?.role === 'NURSE') {
       return (
         <>
-          <Nav.Link as={Link} to="/nurse-dashboard">Nurse Dashboard</Nav.Link>
-          <Nav.Link as={Link} to="/patient-list">Patient Management</Nav.Link>
+          <Nav.Link as={Link} to="/nurse-dashboard">Tổng quan điều dưỡng</Nav.Link>
+          <Nav.Link as={Link} to="/patient-list">Quản lý bệnh nhân</Nav.Link>
         </>
       );
     } else if (user?.role === 'PATIENT') {
       return (
         <>
-          <Nav.Link as={Link} to="/patient-dashboard">Patient Dashboard</Nav.Link>
-          <Nav.Link as={Link} to="/doctor-list">Doctor Details</Nav.Link>
-          <Nav.Link as={Link} to="/appointments">Appointment Details</Nav.Link>
-          <Nav.Link as={Link} to="/insurance">Insurance Management</Nav.Link>
-          <Nav.Link as={Link} to="/payment-list">Payment History</Nav.Link>
+          <Nav.Link as={Link} to="/patient-dashboard">Tổng quan bệnh nhân</Nav.Link>
+          <Nav.Link as={Link} to="/doctor-list">Danh sách bác sĩ</Nav.Link>
+          <Nav.Link as={Link} to="/appointments">Lịch hẹn</Nav.Link>
+          <Nav.Link as={Link} to="/insurance">Quản lý bảo hiểm</Nav.Link>
+          <Nav.Link as={Link} to="/payment-list">Lịch sử thanh toán</Nav.Link>
         </>
       );
     } else {
@@ -68,30 +68,28 @@ const Navbar: React.FC = () => {
   };
 
   return (
-    <ReactBootstrapNavbar style={{ backgroundColor: '#003366' }} variant="dark" expand="lg" sticky="top">
+    <ReactBootstrapNavbar className="brand-bar" variant="light" collapseOnSelect expand="lg" sticky="top">
       <Container>
         {/* Logo click directs to the appropriate dashboard based on user role */}
         <ReactBootstrapNavbar.Brand as={Link} to={getDashboardLink()}>
-          <img 
-            src={'../../src/assets/Logo.png'} 
-            alt="Logo" 
-            style={{ height: '60px', marginRight: '10px' }} // Adjust size as needed
-          />
+          <img src="/the-y-te.png" alt="" /><span>Thẻ y tế</span>
         </ReactBootstrapNavbar.Brand>
-        <ReactBootstrapNavbar.Toggle aria-controls="basic-navbar-nav" />
+        <ReactBootstrapNavbar.Toggle label="Mở hoặc đóng trình đơn" aria-controls="basic-navbar-nav" />
         <ReactBootstrapNavbar.Collapse id="basic-navbar-nav">
           <Nav className="ms-auto">
             {!isAuthenticated ? (
               <>
-                <Nav.Link as={Link} to="/login">Login</Nav.Link>
-                <Nav.Link as={Link} to="/register">Register</Nav.Link>
+                <Nav.Link as={Link} to="/login">Đăng nhập</Nav.Link>
+                <Nav.Link as={Link} to="/register">Đăng ký</Nav.Link>
               </>
             ) : (
               <>
                 
                 {renderLinksByRole()} {/* Render role-based links */}
-                <Nav.Link as={Link} to="/profile">Profile</Nav.Link>
-                <Button variant="danger" onClick={handleLogout} className="ms-2">Logout</Button>
+                <NavDropdown align="end" title={user?.username || 'Tài khoản'} id="account-menu">
+                  <NavDropdown.Header>{{ ADMIN: 'Quản trị viên', DOCTOR: 'Bác sĩ', NURSE: 'Điều dưỡng', PATIENT: 'Bệnh nhân' }[user?.role || '']}</NavDropdown.Header>
+                  <NavDropdown.Item as={Link} to="/profile">Hồ sơ cá nhân</NavDropdown.Item>
+                <NavDropdown.Item onClick={handleLogout}>Đăng xuất</NavDropdown.Item></NavDropdown>
               </>
             )}
           </Nav>
