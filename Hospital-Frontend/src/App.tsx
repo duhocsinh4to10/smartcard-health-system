@@ -1,100 +1,34 @@
-import React from 'react';
-import { Routes, Route, Navigate, Outlet } from 'react-router-dom';
-import RegisterContainer from './components/Auth/RegisterContainer';
-import LoginContainer, { USER_ROLES } from './components/Auth/LoginContainer';
-import Profile from './components/Profile/Profile';
-import ProtectedRoute from './components/ProtectedRoute';
-import RoleProtectedRoute from './components/RoleProtectedRoute'; // Role-based protection
-import { AuthContextProvider } from './context/AuthContext';
-import HomePage from './pages/HomePage';
-import Layout from './components/Layout';
-import StaffManagement from './pages/StaffManagementPage';
-import StaffListPage from './pages/StaffListPage';
-import StaffUpdatePage from './pages/StaffUpdatePage';
-import BookAppointmentPage from './pages/BookAppointmentPage';
-import StaffDetailsPage from './pages/StaffDetailsPage';
-import DoctorListPage from './pages/DoctorListPage';
-import AppointmentListPage from './pages/AppointmentListPage ';
-import StripePayment from './pages/PaymentForm';
-import BankDepositForm from './pages/BankDepositForm';
-import ChoosePaymentMethod from './pages/ChoosePaymentMethod';
-import StaffSchedulePage from './pages/StaffSchedulePage';
-import Unauthorized from './pages/Unauthorized'; // Unauthorized page
-import DoctorDashboard from './pages/DoctorDashboard'; // Doctor Dashboard
-import AdminDashboard from './pages/AdminDashboard'; // Admin Dashboard
-import NurseDashboard from './pages/NurseDashboard'; // Nurse Dashboard
-import PatientDashboard from './pages/PatientDashboard';
-import PatientListPage from './pages/PatientListPage';
-import PatientDiagnosisPage from './pages/PatientDiagnosisPage';
-import UpdateDiagnosisPage from './pages/UpdateDiagnosisPage';
-import DiagnosisListPage from './pages/DiagnosisListPage ';
-import PaymentForm from './pages/PaymentForm';
-import InsuranceManagement from './pages/InsuranceManagement';
-import PaymentList from './pages/PaymentList';
-import WorkSchedule from './pages/WorkSchedule';
-import UpdateAppointmentPage from './pages/UpdateAppointmentPage';
-import AboutPage from './pages/AboutPage';
-import DoctorAppointments from './pages/DoctorAppointments';
-import AdminPatientPage from './pages/AdminPatientPage';
-import DiagnosisDetailsPage from './pages/DiagnosisDetailsPage';
+import { useState } from 'react';
+import './reception.css';
 
+type Patient = { id: string; name: string; initials: string; age: number; phone: string; visit: string; status: 'Đang chờ' | 'Đã tiếp nhận' | 'Đã thanh toán'; amount: number };
+const seed: Patient[] = [
+  { id: 'BN-24081', name: 'Nguyễn Minh Anh', initials: 'MA', age: 32, phone: '090 234 1789', visit: 'Khám nội tổng quát', status: 'Đang chờ', amount: 250000 },
+  { id: 'BN-24080', name: 'Trần Quốc Bảo', initials: 'QB', age: 46, phone: '091 882 4451', visit: 'Tái khám', status: 'Đã tiếp nhận', amount: 180000 },
+  { id: 'BN-24079', name: 'Lê Hoàng Yến', initials: 'HY', age: 28, phone: '098 441 7206', visit: 'Khám da liễu', status: 'Đã thanh toán', amount: 320000 },
+  { id: 'BN-24078', name: 'Phạm Đức Long', initials: 'DL', age: 51, phone: '093 108 6532', visit: 'Khám tim mạch', status: 'Đã thanh toán', amount: 450000 },
+];
+const money = (value: number) => new Intl.NumberFormat('vi-VN').format(value) + ' đ';
 
-const App: React.FC = () => {
-  return (
-    <AuthContextProvider>
-      <Layout>
-        <Routes>
-          <Route path="/" element={<HomePage />} />
-          <Route path="/register" element={<RegisterContainer />} />
-          <Route path="/login" element={<LoginContainer />} />
-          <Route path="/about" element={<AboutPage />} />
-          <Route element={<ProtectedRoute><Outlet /></ProtectedRoute>}>
-          <Route path="/staff-form" element={<StaffManagement />} />
-          <Route path="/staff-list" element={<StaffListPage />} />
-          <Route path="/staff-update/:id" element={<StaffUpdatePage />} />
-          <Route path="/staff-details/:staffId" element={<StaffDetailsPage />} />
-          <Route path="/doctor-list" element={<DoctorListPage />} />
-          <Route path="/book-appointment/:staffId" element={<BookAppointmentPage />} />
-          <Route path="/appointments" element={<AppointmentListPage />} />
-          <Route path="/update-appointment/:id" element={<UpdateAppointmentPage />} />
-          <Route path="/payment/credit-card" element={<StripePayment />} />
-          <Route path="/payment/bank-deposit" element={<BankDepositForm />} />
-          <Route path="/choose-payment" element={<ChoosePaymentMethod />} />
-          <Route path="/staff/:staffId/schedule" element={<StaffSchedulePage />} />
-          <Route path="/patient-list" element={<PatientListPage />} />
-          <Route path="/patient-diagnosis/:id" element={<PatientDiagnosisPage />} />
-          <Route path="/update-diagnosis/:id" element={<UpdateDiagnosisPage />} />
-          <Route path="/patient-diagnoses/:patientId" element={<DiagnosisListPage />} />
-          <Route path="/payment-form" element={<PaymentForm />} />
-          <Route path="/insurance" element={<InsuranceManagement />} />
-          <Route path="/payment-list" element={<PaymentList />} />
-          <Route path="/work-schedule/:staffId" element={<WorkSchedule />} />
-          <Route path="/docotr-appointments" element={<Navigate replace to="/doctor-appointments" />} />
-          <Route path="/doctor-appointments" element={<DoctorAppointments />} />
-          <Route path="/admin-patients" element={<AdminPatientPage />} />
-          <Route path="/diagnosis-details/:diagnosisId" element={<DiagnosisDetailsPage />} />
-          <Route path="/profile" element={<Profile />} />
-          </Route>
-
-          <Route path="/unauthorized" element={<Unauthorized />} />
-
-          {/* Role-protected routes */}
-          <Route element={<RoleProtectedRoute allowedRole={USER_ROLES.DOCTOR} />}>
-            <Route path="/doctor-dashboard" element={<DoctorDashboard />} />
-          </Route>
-          <Route element={<RoleProtectedRoute allowedRole={USER_ROLES.ADMIN} />}>
-            <Route path="/admin-dashboard" element={<AdminDashboard />} />
-          </Route>
-          <Route element={<RoleProtectedRoute allowedRole={USER_ROLES.PATIENT} />}>
-            <Route path="/patient-dashboard" element={<PatientDashboard />} />
-          </Route>
-          <Route element={<RoleProtectedRoute allowedRole={USER_ROLES.NURSE} />}>
-            <Route path="/nurse-dashboard" element={<NurseDashboard />} />
-          </Route>
-        </Routes>
-      </Layout>
-    </AuthContextProvider>
-  );
-};
-
-export default App;
+export default function App() {
+  const [patients, setPatients] = useState(seed); const [search, setSearch] = useState(''); const [showNew, setShowNew] = useState(false); const [selected, setSelected] = useState<Patient | null>(null); const [notice, setNotice] = useState(''); const [active, setActive] = useState('Tổng quan');
+  const filtered = patients.filter(p => `${p.name} ${p.id} ${p.phone}`.toLowerCase().includes(search.toLowerCase()));
+  const notify = (message: string) => { setNotice(message); setTimeout(() => setNotice(''), 3000); };
+  function createPatient(event: React.FormEvent<HTMLFormElement>) { event.preventDefault(); const data = new FormData(event.currentTarget); const name = String(data.get('name')); const p: Patient = { id: `BN-${24081 + patients.length}`, name, initials: name.split(' ').map(x => x[0]).slice(-2).join('').toUpperCase(), age: Number(data.get('age')), phone: String(data.get('phone')), visit: String(data.get('reason')), status: 'Đang chờ', amount: Number(data.get('amount')) }; setPatients(current => [p, ...current]); setShowNew(false); notify(`Đã tạo hồ sơ ${p.id} cho ${p.name}`); }
+  function markPaid(p: Patient) { setPatients(current => current.map(x => x.id === p.id ? { ...x, status: 'Đã thanh toán' } : x)); setSelected({ ...p, status: 'Đã thanh toán' }); notify(`Đã ghi nhận thanh toán ${money(p.amount)}`); }
+  return <div className="reception-app">
+    <aside className="sidebar"><div className="brand"><div className="brand-mark">✚</div><div><strong>medicard</strong><span>Smart Healthcare</span></div></div><div className="staff-card"><div className="avatar">LN</div><div><b>Lê Ngọc Lan</b><small>Nhân viên y tế · Quầy 01</small></div><i className="online-dot" /></div><nav>{['Tổng quan', 'Tiếp nhận bệnh nhân', 'Danh sách bệnh nhân', 'Thu tiền', 'Đơn thuốc', 'Bảo hiểm y tế'].map(item => <button key={item} className={active === item ? 'nav-item active' : 'nav-item'} onClick={() => setActive(item)}><span className="nav-icon">{item === 'Tổng quan' ? '⌂' : item === 'Thu tiền' ? '₫' : item === 'Đơn thuốc' ? '▤' : item === 'Bảo hiểm y tế' ? '▣' : '♧'}</span>{item}</button>)}</nav><div className="sidebar-bottom"><button className="nav-item"><span className="nav-icon">?</span>Trợ giúp</button><button className="nav-item"><span className="nav-icon">↪</span>Đăng xuất</button></div></aside>
+    <main className="main-content"><header className="topbar"><div className="breadcrumb">Quầy tiếp nhận <span>/</span> {active}</div><div className="top-actions"><button className="icon-button">⌕</button><button className="icon-button notification">♢<i /></button><div className="top-avatar">LN</div></div></header><div className="page-content">{notice && <div className="notice">✓ {notice}</div>}
+      <section className="welcome-row"><div><p className="eyebrow">THỨ HAI, 01 THÁNG 12, 2026</p><h1>Chào buổi sáng, Lan <span>✦</span></h1><p className="muted">Mọi thông tin tiếp nhận hôm nay đều ở đây.</p></div><button className="primary-button" onClick={() => setShowNew(true)}>＋ Tạo hồ sơ khám mới</button></section>
+      <section className="stat-grid"><Stat title="Lượt khám hôm nay" value="48" detail="↑ 12% so với hôm qua" tone="mint" icon="♧" /><Stat title="Đang chờ tiếp nhận" value="07" detail="2 lượt cần ưu tiên" tone="peach" icon="◷" /><Stat title="Đã thu hôm nay" value="8.420.000 đ" detail="↑ 8% so với hôm qua" tone="lavender" icon="₫" /><Stat title="Hồ sơ mới" value="12" detail="Trong 7 ngày qua" tone="blue" icon="▣" /></section>
+      <div className="content-grid"><section className="panel patient-panel"><div className="panel-heading"><div><h2>Bệnh nhân hôm nay</h2><p className="muted">Danh sách lượt khám cần xử lý tại quầy</p></div><button className="text-button" onClick={() => setActive('Danh sách bệnh nhân')}>Xem tất cả →</button></div><div className="table-tools"><div className="search"><span>⌕</span><input placeholder="Tìm tên, mã hồ sơ hoặc số điện thoại..." value={search} onChange={e => setSearch(e.target.value)} /></div><button className="filter-button">Lọc <span>⌄</span></button></div><div className="patient-table"><div className="table-row table-head"><span>BỆNH NHÂN</span><span>NỘI DUNG KHÁM</span><span>TRẠNG THÁI</span><span>CHI PHÍ</span><span /></div>{filtered.map(p => <div className="table-row" key={p.id} onClick={() => setSelected(p)}><div className="patient-name"><div className="mini-avatar">{p.initials}</div><div><b>{p.name}</b><small>{p.id} · {p.age} tuổi</small></div></div><span className="visit-type">{p.visit}</span><span><Status status={p.status} /></span><b className="amount">{money(p.amount)}</b><button className="more">•••</button></div>)}</div></section><section className="panel quick-panel"><div className="panel-heading"><div><h2>Thao tác nhanh</h2><p className="muted">Các nghiệp vụ thường dùng</p></div></div><Quick icon="＋" title="Tạo hồ sơ khám mới" text="Tiếp nhận bệnh nhân chưa có hồ sơ" onClick={() => setShowNew(true)} /><Quick icon="₫" title="Ghi nhận thanh toán" text="Thu phí khám và in biên lai" onClick={() => setActive('Thu tiền')} /><Quick icon="▤" title="Ghi nhận đơn thuốc" text="Cập nhật đơn thuốc từ bác sĩ" onClick={() => setActive('Đơn thuốc')} /><Quick icon="▣" title="Kiểm tra bảo hiểm" text="Tra cứu thông tin thẻ BHYT" onClick={() => setActive('Bảo hiểm y tế')} /></section></div>
+      <section className="bottom-grid"><div className="panel insurance-card"><div className="panel-heading"><div><h2>Kiểm tra bảo hiểm y tế</h2><p className="muted">Đọc thông tin từ thẻ hoặc nhập mã thẻ</p></div><span className="card-icon">▣</span></div><div className="insurance-form"><input placeholder="Nhập mã thẻ BHYT (10–15 ký tự)" /><button className="secondary-button">Tra cứu</button></div><p className="hint">Thông tin gồm mã thẻ, ngày bắt đầu và ngày hết hạn.</p></div><div className="panel activity-card"><div className="panel-heading"><div><h2>Hoạt động gần đây</h2><p className="muted">Cập nhật theo thời gian thực</p></div><span className="live"><i /> LIVE</span></div><Activity text="Đã thu tiền từ" name="Trần Quốc Bảo" time="09:41" /><Activity text="Đã tạo hồ sơ mới cho" name="Nguyễn Minh Anh" time="09:32" /><Activity text="Đã cập nhật đơn thuốc của" name="Lê Hoàng Yến" time="09:15" /></div></section>
+    </div></main>
+    {showNew && <div className="modal-backdrop" onClick={() => setShowNew(false)}><form className="modal" onSubmit={createPatient} onClick={e => e.stopPropagation()}><div className="modal-heading"><div><p className="eyebrow">TIẾP NHẬN BỆNH NHÂN</p><h2>Tạo hồ sơ khám mới</h2></div><button type="button" className="close-button" onClick={() => setShowNew(false)}>×</button></div><label>Họ và tên<input name="name" required placeholder="Nguyễn Văn A" /></label><div className="form-row"><label>Tuổi<input name="age" type="number" min="0" required placeholder="32" /></label><label>Số điện thoại<input name="phone" required placeholder="090 000 0000" /></label></div><label>Nội dung khám<select name="reason"><option>Khám nội tổng quát</option><option>Tái khám</option><option>Khám da liễu</option><option>Khám tim mạch</option></select></label><label>Số tiền cần thu<input name="amount" type="number" min="0" defaultValue="250000" /></label><button className="primary-button full" type="submit">Tạo hồ sơ & tiếp nhận</button></form></div>}
+    {selected && <div className="modal-backdrop" onClick={() => setSelected(null)}><div className="modal detail-modal" onClick={e => e.stopPropagation()}><button className="close-button" onClick={() => setSelected(null)}>×</button><div className="detail-top"><div className="large-avatar">{selected.initials}</div><div><p className="eyebrow">{selected.id}</p><h2>{selected.name}</h2><p className="muted">{selected.age} tuổi · {selected.phone}</p></div></div><div className="detail-list"><div><span>Nội dung khám</span><b>{selected.visit}</b></div><div><span>Chi phí khám</span><b>{money(selected.amount)}</b></div><div><span>Trạng thái</span><Status status={selected.status} /></div></div>{selected.status !== 'Đã thanh toán' && <button className="primary-button full" onClick={() => markPaid(selected)}>₫ Ghi nhận đã thanh toán</button>}</div></div>}
+  </div>;
+}
+function Stat({ title, value, detail, tone, icon }: { title: string; value: string; detail: string; tone: string; icon: string }) { return <div className={`stat-card ${tone}`}><div className="stat-icon">{icon}</div><p>{title}</p><strong>{value}</strong><small>{detail}</small></div>; }
+function Status({ status }: { status: Patient['status'] }) { return <span className={`status ${status === 'Đang chờ' ? 'waiting' : status === 'Đã thanh toán' ? 'paid' : 'received'}`}><i />{status}</span>; }
+function Quick({ icon, title, text, onClick }: { icon: string; title: string; text: string; onClick: () => void }) { return <button className="quick-action" onClick={onClick}><span className="quick-icon">{icon}</span><span><b>{title}</b><small>{text}</small></span><strong>→</strong></button>; }
+function Activity({ text, name, time }: { text: string; name: string; time: string }) { return <div className="activity"><span className="activity-icon">✓</span><p>{text} <b>{name}</b><small>Hôm nay, {time}</small></p></div>; }

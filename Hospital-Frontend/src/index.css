@@ -10,6 +10,7 @@
   --bs-link-hover-color: #03483e;
   --bs-body-font-family: "Segoe UI", system-ui, sans-serif;
 }
+* { box-sizing: border-box; }
 body { color: var(--ink); background: var(--mist); }
 h1, h2, h3 { color: var(--ink); letter-spacing: -.025em; }
 h1 { font-weight: 700; font-size: clamp(1.75rem, 4vw, 2.65rem); }
